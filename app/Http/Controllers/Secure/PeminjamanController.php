@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Secure;
 use App\Http\Controllers\Controller;
 use App\Models\Buku;
 use App\Models\Peminjaman;
+use App\Services\AesGcmService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class PeminjamanController extends Controller
 {
@@ -45,8 +47,10 @@ class PeminjamanController extends Controller
         return redirect()->route('secure.peminjaman.index')->with('status', 'Peminjaman dibuat.');
     }
 
-    public function show(Peminjaman $peminjaman, \App\Services\AesGcmService $aes)
+    public function show(Peminjaman $peminjaman, AesGcmService $aes)
     {
+        Gate::authorize('view', $peminjaman);
+
         $peminjaman->load(['anggota', 'buku']);
 
         return view('secure.peminjaman.show', ['peminjaman' => $peminjaman, 'aes' => $aes]);
@@ -64,6 +68,8 @@ class PeminjamanController extends Controller
 
     public function destroy(Peminjaman $peminjaman)
     {
+        Gate::authorize('delete', $peminjaman);
+
         $peminjaman->delete();
 
         return redirect()->route('secure.peminjaman.index')->with('status', 'Peminjaman dihapus.');

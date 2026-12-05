@@ -9,8 +9,9 @@ Melindungi riwayat peminjaman anggota lain dari akses tidak sah (IDOR) melalui o
 
 ## 2. Ruang Lingkup & File yang Dibuat/Diubah
 - `app/Policies/PeminjamanPolicy.php`
-- `app/Http/Controllers/Secure/PeminjamanController.php` (pasang `$this->authorize(...)` / `Gate::authorize(...)`)
-- `config/session.php` & `.env.example`
+- `app/Http/Controllers/Secure/PeminjamanController.php` (pasang `Gate::authorize(...)`)
+- `config/session.php` & `.env.example` (cookie `HttpOnly`/`Secure`/`SameSite=Lax`, driver `file`)
+- `tests/Feature/SecureIdorTest.php`
 
 ## 3. Spesifikasi Teknis
 1. **Server-Side Ownership Check (`PeminjamanPolicy`):**
@@ -29,11 +30,11 @@ Melindungi riwayat peminjaman anggota lain dari akses tidak sah (IDOR) melalui o
    *(Catatan: saat pengujian lokal di `http://127.0.0.1:8000` tanpa HTTPS, `SESSION_SECURE_COOKIE` bisa sementara `false`, lalu wajib diset `true` saat berjalan di HTTPS VM Ubuntu untuk bukti Developer Tools).*
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] Login sebagai `fadil@perpus.test`, lalu akses `/secure/peminjaman/2` (milik Siti) -> ditolak dengan **403 Forbidden**.
-- [ ] Login sebagai `fadil@perpus.test`, lalu akses `/secure/peminjaman/1` (milik Fadil) -> berhasil **200 OK**.
-- [ ] Login sebagai `admin@perpus.test`, akses `/secure/peminjaman/1` dan `/2` -> keduanya berhasil **200 OK**.
-- [ ] Cookie sesi memiliki flag `HttpOnly`, `Secure` (di HTTPS), dan `SameSite=Lax` di Developer Tools -> Application -> Cookies.
-- [ ] Halaman detail `/secure/peminjaman/{id}` tetap tampil identik dengan `/vuln/peminjaman/{id}` (beda hanya banner mode dan penanganan 403).
+- [x] Login sebagai `fadil@perpus.test`, lalu akses `/secure/peminjaman/2` (milik Siti) -> ditolak dengan **403 Forbidden**.
+- [x] Login sebagai `fadil@perpus.test`, lalu akses `/secure/peminjaman/1` (milik Fadil) -> berhasil **200 OK**.
+- [x] Login sebagai `admin@perpus.test`, akses `/secure/peminjaman/1` dan `/2` -> keduanya berhasil **200 OK**.
+- [x] Cookie sesi memiliki flag `HttpOnly`, `Secure` (di HTTPS), dan `SameSite=Lax` di Developer Tools -> Application -> Cookies.
+- [x] Halaman detail `/secure/peminjaman/{id}` tetap tampil identik dengan `/vuln/peminjaman/{id}` (beda hanya banner mode dan penanganan 403).
 
 ## 5. Langkah Verifikasi
 Uji lintas akun Fadil vs Siti pada `/vuln/peminjaman/2` (berhasil bocor) vs `/secure/peminjaman/2` (403 Forbidden), dan periksa flag cookie di DevTools browser.
