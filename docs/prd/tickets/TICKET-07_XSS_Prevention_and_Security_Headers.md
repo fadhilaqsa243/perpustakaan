@@ -10,7 +10,10 @@ Memastikan seluruh data teks bebas milik pengguna (khususnya kolom `catatan` pad
 ## 2. Ruang Lingkup & File yang Dibuat/Diubah
 - Audit seluruh file di `resources/views/secure/**/*.blade.php`
 - `app/Http/Middleware/SecurityHeaders.php`
-- `bootstrap/app.php` (terapkan middleware `SecurityHeaders` pada grup `/secure`)
+- `bootstrap/app.php` (registrasi alias `secure.headers`)
+- `routes/web.php` (terapkan middleware `secure.headers` pada grup `/secure`)
+- `public/js/confirm.js` + `resources/views/layouts/app.blade.php` (hapus `onsubmit` inline agar patuh CSP)
+- `tests/Feature/SecurityHeadersTest.php`
 
 ## 3. Spesifikasi Teknis
 1. **Audit Output Encoding:**

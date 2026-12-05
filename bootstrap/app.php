@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureVulnModeEnabled;
 use App\Http\Middleware\EnsureVulnSession;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'vuln.only' => EnsureVulnModeEnabled::class,
             'vuln.session' => EnsureVulnSession::class,
             'admin' => EnsureAdmin::class,
+            'secure.headers' => SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -38,7 +38,7 @@
                         <td>
                             <div class="actions">
                                 <a class="btn btn-plain btn-small" href="{{ route('secure.buku.edit', $item->id) }}">Edit</a>
-                                <form method="POST" action="{{ route('secure.buku.destroy', $item->id) }}" onsubmit="return confirm('Hapus buku ini?')">
+                                <form method="POST" action="{{ route('secure.buku.destroy', $item->id) }}" data-confirm="Hapus buku ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-danger btn-small" type="submit">Hapus</button>

@@ -44,7 +44,7 @@ Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function ()
 });
 
 // Versi aman.
-Route::prefix('secure')->name('secure.')->group(function () {
+Route::middleware('secure.headers')->prefix('secure')->name('secure.')->group(function () {
     Route::get('login', [SecureAuthController::class, 'showLogin'])->name('login');
     Route::post('login', [SecureAuthController::class, 'login'])->name('login.attempt');
     Route::get('register', [SecureAuthController::class, 'showRegister'])->name('register');

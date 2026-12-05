@@ -105,5 +105,6 @@
 <footer>
     <div class="container">Tugas Keamanan Sistem Komputer — data seluruhnya fiktif.</div>
 </footer>
+<script src="{{ asset('js/confirm.js') }}" defer></script>
 </body>
 </html>

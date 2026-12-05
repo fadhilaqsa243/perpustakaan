@@ -40,7 +40,7 @@
                                         <button class="btn btn-plain btn-small" type="submit">Kembalikan</button>
                                     </form>
                                 @endif
-                                <form method="POST" action="{{ route('vuln.peminjaman.destroy', $item->id) }}" onsubmit="return confirm('Hapus peminjaman ini?')">
+                                <form method="POST" action="{{ route('vuln.peminjaman.destroy', $item->id) }}" data-confirm="Hapus peminjaman ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-danger btn-small" type="submit">Hapus</button>
