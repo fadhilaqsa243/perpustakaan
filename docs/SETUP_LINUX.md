@@ -1,18 +1,19 @@
 # Setup Project di Linux (Langkah demi Langkah)
 
-Panduan menjalankan project **dari nol di VM Ubuntu/Debian**, lengkap dengan perintah tiap langkah. Dokumen ini **berhenti di setiap titik yang butuh screenshot**: jangan lanjut sebelum bukti tersimpan.
+Panduan menjalankan project **dari nol di VM Ubuntu/Debian**, lengkap dengan perintah tiap langkah. Semua bukti screenshot diambil dari **output terminal Linux** — tidak perlu browser. Dokumen ini **berhenti di setiap titik bukti**: jangan lanjut sebelum screenshot tersimpan.
 
-> **Tentang runner mode vulnerable:** script Windows `scripts/serve-vuln.bat` dibuat oleh **TICKET-13** (`docs/prd/tickets/TICKET-13_Vulnerable_Mode_Runner_Script.md`). Versi Linux `scripts/serve-vuln.sh` juga berasal dari ticket yang sama; di dokumen ini script tersebut dipakai apa adanya tanpa diubah.
+> **Tentang runner mode vulnerable:** script Windows `scripts/serve-vuln.bat` dibuat oleh **TICKET-13** (`docs/prd/tickets/TICKET-13_Vulnerable_Mode_Runner_Script.md`). Versi Linux `scripts/serve-vuln.sh` berasal dari ticket yang sama; dipakai apa adanya tanpa diubah.
 
 ---
 
 ## Aturan pakai dokumen
 
 1. Jalankan blok perintah berurutan. Jangan lompat.
-2. Setiap kali menemukan blok **⏸ STOP — SCREENSHOT**, hentikan pekerjaan, ambil screenshot, simpan dengan nama yang disarankan, baru lanjut.
-3. Sebelum setiap screenshot, jalankan `whoami; date` di terminal yang sama agar bukti menunjukkan siapa & kapan.
+2. Setiap kali menemukan blok **⏸ STOP — BUKTI**, hentikan pekerjaan, jalankan perintah yang tertulis, screenshot **terminal beserta outputnya**, simpan dengan nama yang disarankan, baru lanjut.
+3. Sebelum screenshot, pastikan `whoami; date` ada di terminal yang sama. Perintahnya sudah disertakan di setiap blok bukti.
 4. Jangan pernah menampilkan nilai `APP_KEY`/`DATA_ENCRYPTION_KEY`/`backup.pass` di screenshot.
-5. Daftar bukti lengkap: `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md`.
+5. Bukti berupa output `curl`/`sqlite3`/`openssl`/`ss`/`nmap`/`git` — bukan tampilan browser.
+6. Daftar bukti lengkap: `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md`.
 
 Konvensi: `PROJECT="$HOME/perpustakaan"` (ganti bila perlu).
 
@@ -140,7 +141,7 @@ sqlite3 database/database.sqlite "SELECT id, anggota_id, buku_id, status FROM pe
 
 Harapan: 3 anggota (id 1 admin, 2 Fadil, 3 Siti), 5 buku, 2 peminjaman (#1 Fadil, #2 Siti).
 
-Sekalian bukti hash & enkripsi (dipakai di FASE 6):
+Sekalian cek hash & enkripsi (dipakai sebagai bukti di FASE 6):
 
 ```bash
 sqlite3 database/database.sqlite "SELECT email, substr(password,1,29) FROM anggota;"
@@ -160,17 +161,18 @@ php artisan test
 
 Harapan: `46 passed` (angka bisa bertambah bila ada test baru), tanpa `FAIL`.
 
-> ### ⏸ STOP — SCREENSHOT #25
-> **Ambil sekarang, jangan lanjut sebelum file tersimpan.**
-> - Perintah: `whoami; date` lalu `php artisan test`
+> ### ⏸ STOP — BUKTI #25
+> Jalankan di terminal:
+> ```bash
+> whoami; date
+> php artisan test
+> ```
 > - Yang harus terlihat: baris `Tests: ... passed` dan tidak ada `FAIL`.
 > - Simpan: `bukti-25-phpunit-hijau.png`
->
-> Lanjut hanya setelah screenshot di atas tersimpan.
 
 ---
 
-## FASE 6 — Demo lokal mode secure (port 8000)
+## FASE 6 — Mode secure (port 8000)
 
 Terminal 1:
 
@@ -181,124 +183,227 @@ bash scripts/serve-secure.sh
 
 Skrip memverifikasi `/secure/login` 200 dan `/vuln/test` 404, lalu menahan server. Biarkan terminal ini berjalan.
 
-Buka <http://127.0.0.1:8000/secure/login>, login `admin@perpus.test` / `Password123!`.
+Terminal 2 — siapkan variabel & fungsi bukti (jalankan sekali, tetap dipakai sampai FASE 12):
 
-> ### ⏸ STOP — SCREENSHOT #2
-> **Bukti Syarat 2 (hash + salt).**
-> - Terminal: `sqlite3 database/database.sqlite "SELECT email, substr(password,1,29) FROM anggota;"`
-> - Yang harus terlihat: `$2y$` untuk ketiga akun (bukan password asli).
+```bash
+S=http://127.0.0.1:8000          # mode secure
+V=http://127.0.0.1:8001          # mode vulnerable
+mkdir -p "$HOME/bukti"
+
+token() { grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//'; }
+
+# login <base-url> <email> <password> <cookie-jar>
+login() {
+  local base="$1" email="$2" pass="$3" jar="$4" t
+  t=$(curl -s -c "$jar" "$base/login" | token)
+  curl -s -b "$jar" -c "$jar" -o /dev/null \
+    -w 'HTTP %{http_code} -> %{redirect_url}\n' \
+    --data-urlencode "_token=$t" \
+    --data-urlencode "email=$email" \
+    --data-urlencode "password=$pass" \
+    "$base/login"
+}
+
+status() { curl -s -o /dev/null -w '%{http_code}\n' "$@"; }
+```
+
+Login sesi bukti:
+
+```bash
+login "$S/secure" admin@perpus.test 'Password123!' /tmp/admin.jar    # 302 -> /secure/dashboard
+login "$S/secure" fadil@perpus.test 'Rahasia123!'  /tmp/fadil.jar    # 302 -> /secure/dashboard
+```
+
+> ### ⏸ STOP — BUKTI #2 (hash password)
+> ```bash
+> whoami; date
+> sqlite3 database/database.sqlite "SELECT email, substr(password,1,29) FROM anggota;"
+> ```
+> - Yang harus terlihat: tiga nilai berawalan `$2y$` dan berbeda satu sama lain (salted bcrypt), bukan `Password123!`.
 > - Simpan: `bukti-02-hash-bcrypt.png`
->
-> Lanjut hanya setelah tersimpan.
 
-> ### ⏸ STOP — SCREENSHOT #3
-> **Bukti Syarat 2 (password < 8 ditolak).**
-> - Buka `/secure/register`, isi password `pendek`, submit.
-> - Yang harus terlihat: pesan validasi password di form.
+> ### ⏸ STOP — BUKTI #3 (password < 8 karakter ditolak)
+> ```bash
+> whoami; date
+> T=$(curl -s -c /tmp/reg.jar "$S/secure/register" | token)
+> curl -s -L -b /tmp/reg.jar -c /tmp/reg.jar \
+>   --data-urlencode "_token=$T" \
+>   --data-urlencode 'nama=Uji Pendek' \
+>   --data-urlencode 'email=pendek@perpus.test' \
+>   --data-urlencode 'no_telepon=08123' \
+>   --data-urlencode 'password=pendek' \
+>   --data-urlencode 'password_confirmation=pendek' \
+>   "$S/secure/register" | grep -o 'The password field must be at least 8 characters.'
+> ```
+> - Yang harus terlihat: satu baris `The password field must be at least 8 characters.` (akun tidak dibuat).
 > - Simpan: `bukti-02-password-pendek-ditolak.png`
 
-> ### ⏸ STOP — SCREENSHOT #4
-> **Bukti Syarat 3 (nomor telepon terenkripsi + terdekripsi).**
-> - Terminal: `sqlite3 database/database.sqlite "SELECT email, substr(no_telepon,1,40) FROM anggota;"`
-> - Browser: login Fadil `fadil@perpus.test` / `Rahasia123!`, buka `/secure/profil`.
-> - Yang harus terlihat: DB base64 acak, sedangkan profil menampilkan `081200000002`.
+> ### ⏸ STOP — BUKTI #4 (nomor telepon terenkripsi + terdekripsi)
+> ```bash
+> whoami; date
+> echo "--- ciphertext di database:"
+> sqlite3 database/database.sqlite "SELECT email, substr(no_telepon,1,40) FROM anggota;"
+> echo "--- nomor terdekripsi lewat aplikasi (sesi Fadil):"
+> curl -s -b /tmp/fadil.jar "$S/secure/profil" | grep -oE '08[0-9]{8,}' | head -1
+> ```
+> - Yang harus terlihat: kolom DB berupa base64 acak (bukan `08...`), lalu `081200000002` dari halaman profil.
 > - Simpan: `bukti-03-telepon-db.png` dan `bukti-03-telepon-profil.png`
 
-> ### ⏸ STOP — SCREENSHOT #23
-> **Bukti cookie sesi (lokal HTTP).**
-> - DevTools → Application → Cookies → `127.0.0.1:8000`.
-> - Yang harus terlihat: `HttpOnly` ✓, `SameSite=Lax`. (`Secure` baru aktif di HTTPS, FASE 8.)
-> - Simpan: `bukti-10-cookie-lokal.png`
+> ### ⏸ STOP — bukti tambahan (halaman secure merespons)
+> ```bash
+> whoami; date
+> for p in dashboard buku peminjaman profil anggota; do
+>   printf '%-12s ' "$p"; status -b /tmp/admin.jar "$S/secure/$p"
+> done
+> ```
+> - Harapan: kelima halaman `200` (admin), dan tamu diarahkan ke login:
+> ```bash
+> status "$S/secure/buku"       # 302 -> /secure/login (bukan 500)
+> ```
+> - Simpan: `bukti-secure-halaman.png`
 
-> ### ⏸ STOP — SCREENSHOT halaman secure
-> Ambil tampilan `/secure/buku`, `/secure/peminjaman`, `/secure/profil`, `/secure/anggota` (login admin) untuk lampiran laporan.
-> Simpan: `bukti-secure-buku.png`, `bukti-secure-peminjaman.png`, dst.
-
-**Hentikan terminal server secure** (`Ctrl+C`) hanya jika port 8000 dibutuhkan; tidak wajib — skrip vulnerable memakai 8001.
+**Jangan hentikan server secure** — FASE 8 memakainya lagi setelah Nginx.
 
 ---
 
-## FASE 7 — Demo lokal mode vulnerable (port 8001)
+## FASE 7 — Mode vulnerable (port 8001)
 
-Terminal 2:
+Sebelum menyalakan server, buktikan runner tidak mengubah `.env` dan hanya membuka loopback:
+
+> ### ⏸ STOP — bukti runner (`bukti-13-loopback.png`)
+> ```bash
+> whoami; date
+> md5sum .env
+> bash scripts/serve-vuln.sh > /tmp/serve-vuln.log 2>&1 &
+> PID=$!; sleep 6
+> curl -s -o /dev/null -w '/vuln/test => %{http_code}\n' "$V/vuln/test"
+> ss -ltnp | grep -E ':(8000|8001)'
+> kill "$PID"; wait "$PID" 2>/dev/null
+> md5sum .env
+> ```
+> - Hasil nyata di mesin uji: `/vuln/test => 200`, listener `127.0.0.1:8001` (bukan `0.0.0.0`), dan `md5sum` `.env` **sama** sebelum vs sesudah.
+> - Simpan: `bukti-13-loopback.png`
+
+Sekarang nyalakan server vulnerable untuk demo:
 
 ```bash
 cd "$PROJECT"
 bash scripts/serve-vuln.sh
 ```
 
-Skrip mengunci `127.0.0.1:8001`, memaksa `ENABLE_VULN_ROUTES=true` hanya untuk proses itu, dan memverifikasi `/vuln/test` 200. `.env` tidak berubah.
+Biarkan terminal ini berjalan.
 
-Buka <http://127.0.0.1:8001/vuln/login>.
+```bash
+login "$V/vuln" fadil@perpus.test 'Rahasia123!' /tmp/fadilv.jar   # 302 -> /vuln/dashboard
+```
 
 ### 7a. SQL Injection login (Syarat 8)
 
-> ### ⏸ STOP — SCREENSHOT #17 & #18 (login)
-> **Before (vuln).**
-> - Login dengan email `' OR '1'='1' --` dan password apa saja.
-> - Yang harus terlihat: berhasil masuk (dashboard/peminjaman), bukan pesan error.
-> - Simpan: `bukti-08-sqli-login-vuln.png`
+> ### ⏸ STOP — BUKTI tambahan (SQLi login)
+> ```bash
+> whoami; date
 >
-> **After (secure).** Ulangi di `http://127.0.0.1:8000/secure/login` dengan payload sama.
-> - Yang harus terlihat: kembali ke form dengan pesan "Email atau password salah."
-> - Simpan: `bukti-08-sqli-login-secure.png`
+> echo "--- VULN: login dengan payload SQLi"
+> T=$(curl -s -c /tmp/sqli-v.jar "$V/vuln/login" | token)
+> curl -s -b /tmp/sqli-v.jar -c /tmp/sqli-v.jar -o /dev/null \
+>   -w 'login   -> HTTP %{http_code} -> %{redirect_url}\n' \
+>   --data-urlencode "_token=$T" \
+>   --data-urlencode "email=' OR '1'='1' --" \
+>   --data-urlencode 'password=x' "$V/vuln/login"
+> curl -s -o /dev/null -w 'dashboard -> HTTP %{http_code} -> %{redirect_url}\n' \
+>   -b /tmp/sqli-v.jar "$V/vuln/dashboard"
+>
+> echo "--- SECURE: payload yang sama"
+> T=$(curl -s -c /tmp/sqli-s.jar "$S/secure/login" | token)
+> curl -s -b /tmp/sqli-s.jar -c /tmp/sqli-s.jar -o /dev/null \
+>   -w 'login   -> HTTP %{http_code} -> %{redirect_url}\n' \
+>   --data-urlencode "_token=$T" \
+>   --data-urlencode "email=' OR '1'='1' --" \
+>   --data-urlencode 'password=x' "$S/secure/login"
+> curl -s -o /dev/null -w 'dashboard -> HTTP %{http_code} -> %{redirect_url}\n' \
+>   -b /tmp/sqli-s.jar "$S/secure/dashboard"
+> ```
+> - Hasil nyata: VULN `login -> 302 -> /vuln/dashboard` dan `dashboard -> 200` (masuk tanpa kredensial). SECURE `login -> 302 -> /secure/login` dan `dashboard -> 302 -> /secure/login` (tetap tamu, tidak bisa membuka dashboard).
+> - Pesan generik saat email valid tapi password salah:
+> ```bash
+> T=$(curl -s -c /tmp/salah.jar "$S/secure/login" | token)
+> curl -s -L -b /tmp/salah.jar -c /tmp/salah.jar \
+>   --data-urlencode "_token=$T" --data-urlencode 'email=admin@perpus.test' \
+>   --data-urlencode 'password=salah' "$S/secure/login" \
+>   | grep -o 'Email atau password salah.'
+> ```
+> - Simpan: `bukti-08-sqli-login-vuln.png` dan `bukti-08-sqli-login-secure.png`
 
 ### 7b. SQL Injection pencarian (Syarat 8)
 
-> ### ⏸ STOP — SCREENSHOT #17 & #18 (pencarian)
-> - `http://127.0.0.1:8001/vuln/buku?q=%27%20OR%20%271%27%3D%271` → semua buku tampil (BK-001…BK-005).
-> - `http://127.0.0.1:8000/secure/buku?q=%27%20OR%20%271%27%3D%271` → tabel kosong.
+> ### ⏸ STOP — BUKTI #17 & #18 (pencarian)
+> ```bash
+> whoami; date
+> echo -n "VULN   jumlah buku: "
+> curl -s -b /tmp/sqli-v.jar "$V/vuln/buku?q=%27%20OR%20%271%27%3D%271" | grep -c 'BK-00'
+> echo -n "SECURE jumlah buku: "
+> curl -s -b /tmp/admin.jar "$S/secure/buku?q=%27%20OR%20%271%27%3D%271" | grep -c 'BK-00'
+> ```
+> - Hasil nyata: `VULN jumlah buku: 5`, `SECURE jumlah buku: 0`.
 > - Simpan: `bukti-08-sqli-cari-vuln.png` dan `bukti-08-sqli-cari-secure.png`
 
 ### 7c. Stored XSS (Syarat 9)
 
-Langkah:
+Buat catatan berisi payload lewat form vulnerable sebagai Fadil:
 
-1. Login `fadil@perpus.test` di `/vuln`, buka **Pinjam Buku**, isi catatan tepat:
-   ```
-   <script>alert('XSS')</script>
-   ```
-   Simpan.
-2. Login admin (`admin@perpus.test`) di `/vuln`, buka `/vuln/peminjaman`.
+```bash
+T=$(curl -s -b /tmp/fadilv.jar -c /tmp/fadilv.jar "$V/vuln/peminjaman/create" | token)
+curl -s -b /tmp/fadilv.jar -c /tmp/fadilv.jar -o /dev/null \
+  -w 'simpan -> HTTP %{http_code} -> %{redirect_url}\n' \
+  --data-urlencode "_token=$T" \
+  --data-urlencode 'buku_id=1' \
+  --data-urlencode "catatan=<script>alert('XSS')</script>" \
+  "$V/vuln/peminjaman"
+```
 
-> ### ⏸ STOP — SCREENSHOT #19 & #20
-> - Yang harus terlihat: dialog `alert` bertuliskan `XSS` muncul saat halaman dibuka.
-> - Simpan: `bukti-09-xss-vuln.png`
->
-> **After (secure).** Login admin di `/secure`, buat peminjaman dengan catatan yang sama (atau salin data), buka `/secure/peminjaman`.
-> - Yang harus terlihat: teks `<script>alert('XSS')</script>` tampil sebagai teks biasa; tidak ada alert.
-> - DevTools → Network → response `/secure/peminjaman` → header `Content-Security-Policy: script-src 'self'`.
-> - Simpan: `bukti-09-xss-secure.png` dan `bukti-09-csp.png`
+> ### ⏸ STOP — BUKTI #19 & #20
+> ```bash
+> whoami; date
+> echo -n "VULN   script mentah : "
+> curl -s -b /tmp/sqli-v.jar "$V/vuln/peminjaman" | grep -cF "<script>alert('XSS')</script>"
+> echo -n "SECURE script mentah : "
+> curl -s -b /tmp/admin.jar "$S/secure/peminjaman" | grep -cF "<script>alert('XSS')</script>"
+> echo -n "SECURE versi escape  : "
+> curl -s -b /tmp/admin.jar "$S/secure/peminjaman" | grep -cF '&lt;script&gt;alert'
+> echo "CSP:"
+> curl -s -D - -o /dev/null -b /tmp/admin.jar "$S/secure/peminjaman" \
+>   | grep -i '^content-security-policy'
+> ```
+> - Hasil nyata: VULN `1` (payload mentah ikut terkirim), SECURE `0` mentah + `1` versi `&lt;script&gt;`, lalu header `Content-Security-Policy: default-src 'self'; script-src 'self'; ...`.
+> - Simpan: `bukti-09-xss-vuln.png`, `bukti-09-xss-secure.png`, `bukti-09-csp.png`
+
+> Catatan: jalankan 7c satu kali setelah `migrate:fresh --seed`. Bila diulang, jumlah baris payload bisa lebih dari 1 — yang penting VULN ≥ 1 dan SECURE mentah = 0.
 
 ### 7d. IDOR (Syarat 10)
 
-Login `fadil@perpus.test` (anggota id 2).
-
-> ### ⏸ STOP — SCREENSHOT #21 & #22
-> - Buka `http://127.0.0.1:8001/vuln/peminjaman/2` (milik Siti).
-> - Yang harus terlihat: detail peminjaman + nama "Siti Rahma" + nomor telepon.
-> - Simpan: `bukti-10-idor-vuln.png`
+> ### ⏸ STOP — BUKTI #21 & #22
+> ```bash
+> whoami; date
+> echo -n "VULN   fadil -> /peminjaman/2 : "
+> status -b /tmp/fadilv.jar "$V/vuln/peminjaman/2"
+> curl -s -b /tmp/fadilv.jar "$V/vuln/peminjaman/2" | grep -o 'Siti Rahma' | head -1
 >
-> **After (secure).** Buka `http://127.0.0.1:8000/secure/peminjaman/2`.
-> - Yang harus terlihat: **403 Forbidden**.
-> - Simpan: `bukti-10-idor-secure-403.png`
+> echo -n "SECURE fadil -> /peminjaman/2 : "
+> status -b /tmp/fadil.jar "$S/secure/peminjaman/2"
 >
-> **Admin.** Login `admin@perpus.test`, buka `/secure/peminjaman/2` → 200.
-> - Simpan: `bukti-10-idor-admin-200.png`
+> echo -n "SECURE admin -> /peminjaman/2 : "
+> status -b /tmp/admin.jar "$S/secure/peminjaman/2"
+> ```
+> - Hasil nyata: VULN `200` + `Siti Rahma` (data milik orang lain bocor), SECURE `403`, admin `200`.
+> - Simpan: `bukti-10-idor-vuln.png`, `bukti-10-idor-secure-403.png`, `bukti-10-idor-admin-200.png`
 
-> ### ⏸ STOP — SCREENSHOT runner (tanpa nomor checklist)
-> **Runner aman.**
-> - `ss -ltnp | grep -E ':(8000|8001)'` → hanya `127.0.0.1`.
-> - `grep '^ENABLE_VULN_ROUTES' .env` → tetap nilai awal (script tidak mengubah `.env`).
-> - Simpan: `bukti-13-loopback.png` (bukti tambahan runner, bukan nomor checklist)
-
-**Hentikan server vulnerable** (`Ctrl+C`) setelah semua bukti 7a–7d diambil.
+**Hentikan server vulnerable** (`Ctrl+C` di terminalnya) setelah semua bukti 7a–7d diambil.
 
 ---
 
 ## FASE 8 — VM: HTTPS Nginx (Syarat 4)
 
-Lanjut hanya jika poin di atas sudah tersimpan. Di VM yang menjadi server:
+Lanjut hanya jika bukti FASE 6–7 tersimpan. Di VM yang menjadi server:
 
 ```bash
 cd "$PROJECT"
@@ -311,19 +416,45 @@ sudo nginx -t && sudo systemctl reload nginx
 
 Set `.env` server: `APP_ENV=production`, `APP_DEBUG=false`, `ENABLE_VULN_ROUTES=false`, `SESSION_SECURE_COOKIE=true`, lalu `sudo php artisan config:clear`.
 
-```bash
-curl -kI "https://$(hostname -I | awk '{print $1}')/" | head -5
-curl -k -o /dev/null -w '%{http_code}\n' "https://$(hostname -I | awk '{print $1}')/vuln/login"   # 404
-```
+> ### ⏸ STOP — BUKTI #6 & #7 (HTTPS + redirect)
+> ```bash
+> whoami; date
+> IP=$(hostname -I | awk '{print $1}')
+>
+> echo "--- sertifikat TLS:"
+> echo | openssl s_client -connect "$IP:443" -servername "$IP" 2>/dev/null \
+>   | openssl x509 -noout -subject -issuer -dates
+>
+> echo "--- HTTPS:"
+> curl -kI "https://$IP/" | head -4
+>
+> echo "--- HTTP harus 301 ke HTTPS:"
+> curl -sI "http://$IP/" | head -3
+> ```
+> - Yang harus terlihat: `subject=`/`issuer=`/`notBefore`/`notAfter` sertifikat, respons `HTTP/1.1 200` (atau `HTTP/2 200`) dari HTTPS, dan baris `HTTP/1.1 301` + `Location: https://...` dari HTTP.
+> - Simpan: `bukti-04-https-sertifikat.png`, `bukti-04-https-200.png`, `bukti-04-http-301.png`
 
-> ### ⏸ STOP — SCREENSHOT #6 & #7
-> - Browser buka `https://<ip-vm>/` → ikon gembok / detail sertifikat.
-> - `curl -kI http://<ip-vm>/` → `301` ke HTTPS.
-> - Simpan: `bukti-04-https-browser.png`, `bukti-04-http-301.png`, `bukti-04-sertifikat.png`
+> ### ⏸ STOP — BUKTI #23 (cookie sesi: HttpOnly + Secure + SameSite)
+> ```bash
+> whoami; date
+> IP=$(hostname -I | awk '{print $1}')
+> curl -sk -D - -o /dev/null "https://$IP/secure/login" \
+>   | grep -i '^set-cookie:.*session' \
+>   | tr ';' '\n' \
+>   | grep -Ei 'httponly|samesite|secure' \
+>   | sed 's/^ *//'
+> ```
+> - Yang harus terlihat: tiga baris `httponly`, `secure`, `samesite=lax`.
+> - Simpan: `bukti-10-cookie-https.png`
 
-> ### ⏸ STOP — SCREENSHOT #24
-> - `curl -k -o /dev/null -w '%{http_code}' https://<ip-vm>/vuln/login` → `404`.
-> - `curl -k -o /dev/null -w '%{http_code}' https://<ip-vm>/secure/login` → `200`.
+> ### ⏸ STOP — BUKTI #24 (/vuln 404 di VM)
+> ```bash
+> whoami; date
+> IP=$(hostname -I | awk '{print $1}')
+> curl -k -o /dev/null -w 'vuln/login   => %{http_code}\n' "https://$IP/vuln/login"
+> curl -k -o /dev/null -w 'secure/login => %{http_code}\n' "https://$IP/secure/login"
+> ```
+> - Yang harus terlihat: `vuln/login => 404`, `secure/login => 200`.
 > - Simpan: `bukti-24-vuln-404-di-vm.png`
 
 ---
@@ -333,13 +464,16 @@ curl -k -o /dev/null -w '%{http_code}\n' "https://$(hostname -I | awk '{print $1
 ```bash
 cd "$PROJECT"
 sudo bash deploy/scripts/hardening_server.sh      # buat snapshot VM dulu
-ssh admin_app@<ip-vm>                             # uji di terminal kedua
+ssh admin_app@"<ip-vm>"                           # uji di terminal kedua
 ```
 
-> ### ⏸ STOP — SCREENSHOT #8, #9, #10
-> - `whoami; date` → `admin_app` (bukan root).
-> - `ls -l /opt/perpustakaan/.env` → `-rw------- appsvc www-data`.
-> - `sudo sshd -T | grep -Ei 'permitrootlogin|maxauthtries'` → `no` dan `3`.
+> ### ⏸ STOP — BUKTI #8, #9, #10
+> Jalankan di sesi `admin_app`:
+> ```bash
+> whoami; date                                  # admin_app (bukan root)
+> sudo ls -l /opt/perpustakaan/.env             # -rw------- appsvc www-data
+> sudo sshd -T | grep -Ei 'permitrootlogin|maxauthtries'   # no, 3
+> ```
 > - Simpan: `bukti-05-whoami.png`, `bukti-05-env-600.png`, `bukti-05-sshd.png`
 
 ---
@@ -348,15 +482,22 @@ ssh admin_app@<ip-vm>                             # uji di terminal kedua
 
 ```bash
 cd "$PROJECT"
-sudo bash deploy/scripts/setup_ufw.sh <ip-klien>
+sudo bash deploy/scripts/setup_ufw.sh "<ip-klien>"
 sudo ufw status verbose
 ```
 
-Dari mesin klien: `nmap -Pn -p 22,80,443 <ip-vm>`.
+Dari terminal Linux klien (bukan browser): `nmap -Pn -p 22,80,443 <ip-vm>`.
 
-> ### ⏸ STOP — SCREENSHOT #11 & #12
-> - `ufw status verbose` di VM.
-> - Output `nmap` dari klien (22 hanya dari IP klien, 80 & 443 open).
+> ### ⏸ STOP — BUKTI #11 & #12
+> ```bash
+> # di VM
+> whoami; date
+> sudo ufw status verbose
+>
+> # di klien
+> nmap -Pn -p 22,80,443 "<ip-vm>"
+> ```
+> - Yang harus terlihat: `Status: active`, 22 dibatasi IP klien, 80 & 443 `ALLOW`; nmap: 22 `open` (dari klien), 80 & 443 `open`, port lain `filtered/closed`.
 > - Simpan: `bukti-06-ufw.png`, `bukti-06-nmap.png`
 
 ---
@@ -367,11 +508,17 @@ Dari mesin klien: `nmap -Pn -p 22,80,443 <ip-vm>`.
 cd /opt/perpustakaan
 sudo sh -c 'openssl rand -base64 48 > /root/backup.pass && chmod 600 /root/backup.pass'
 sudo deploy/scripts/backup.sh
-sudo ls -l /backup && sudo file /backup/*.enc
+sudo ls -l /backup && sudo file /backup/*.enc && sudo cat /backup/daftar_hash.txt
 ```
 
-> ### ⏸ STOP — SCREENSHOT #13
-> - Arsip `.enc` ada, `file` menyebut data terenkripsi (bukan gzip), `daftar_hash.txt` terisi.
+> ### ⏸ STOP — BUKTI #13
+> ```bash
+> whoami; date
+> sudo ls -l /backup
+> sudo file /backup/*.enc
+> sudo cat /backup/daftar_hash.txt
+> ```
+> - Yang harus terlihat: arsip `.enc`, `file` menyebut `data`/terenkripsi (bukan `gzip compressed`), dan hash SHA-256 tercatat.
 > - Simpan: `bukti-07-arsip.png`
 
 Uji restore:
@@ -384,15 +531,22 @@ sudo deploy/scripts/restore.sh
 sudo -u appsvc sqlite3 "$DB" "SELECT COUNT(*) FROM peminjaman;"     # harus 2 lagi
 ```
 
-> ### ⏸ STOP — SCREENSHOT #14, #15, #16
-> - Sebelum: jumlah 2. Sesudah dihapus: 1. Setelah restore: 2 + durasi di output skrip.
+> ### ⏸ STOP — BUKTI #14, #15, #16
+> ```bash
+> whoami; date
+> DB=/opt/perpustakaan/database/database.sqlite
+> echo -n "sebelum : "; sudo -u appsvc sqlite3 "$DB" "SELECT COUNT(*) FROM peminjaman;"
+> sudo -u appsvc sqlite3 "$DB" "DELETE FROM peminjaman WHERE id=2;"
+> echo -n "dirusak : "; sudo -u appsvc sqlite3 "$DB" "SELECT COUNT(*) FROM peminjaman;"
+> sudo deploy/scripts/restore.sh
+> echo -n "sesudah : "; sudo -u appsvc sqlite3 "$DB" "SELECT COUNT(*) FROM peminjaman;"
+> ```
+> - Hasil nyata: `sebelum : 2`, `dirusak : 1`, output restore menyebut durasi, `sesudah : 2`.
 > - Simpan: `bukti-07-sebelum.png`, `bukti-07-dirusak.png`, `bukti-07-setelah.png`
 
 ---
 
-## FASE 12 — Setelah semua screenshot
-
-Baru lanjut ke:
+## FASE 12 — Setelah semua bukti
 
 ```bash
 cd "$PROJECT"
@@ -401,11 +555,16 @@ git ls-files | grep -E "\.env$|\.pem$|\.key$|\.sqlite$|\.enc$" || echo "AMAN"
 php artisan test
 ```
 
-Lalu susun PDF + rekam video mengikuti `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md`.
-
-> ### ⏸ STOP — SCREENSHOT #26
-> - `git log --oneline` → minimal 10 commit, tidak ada remote pihak lain.
+> ### ⏸ STOP — BUKTI #26
+> ```bash
+> whoami; date
+> git log --oneline | wc -l
+> git ls-files | grep -E "\.env$|\.pem$|\.key$|\.sqlite$|\.enc$" || echo "AMAN"
+> ```
+> - Yang harus terlihat: jumlah commit ≥ 10 dan `AMAN` (tidak ada file rahasia ter-track).
 > - Simpan: `bukti-26-git-log.png`
+
+Lalu susun PDF + rekam video mengikuti `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md`.
 
 ---
 
@@ -415,8 +574,10 @@ Lalu susun PDF + rekam video mengikuti `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md`.
 | :-- | :-- |
 | Login gagal di localhost HTTP | `SESSION_SECURE_COOKIE` masih `true` → set `false`, `php artisan config:clear` |
 | `/vuln/*` 404 | normal jika `ENABLE_VULN_ROUTES=false` atau akses bukan dari loopback |
-| Akses `/vuln` dari browser Windows ke VM | middleware menolak non-loopback. Pakai SSH tunnel: `ssh -L 8001:127.0.0.1:8001 user@vm`, lalu buka `http://127.0.0.1:8001` di Windows |
-| Port bentrok | `ss -ltnp \| grep -E '8000\|8001'`, hentikan pid lama |
+| Butuh browser untuk `/vuln` | middleware menolak non-loopback. SSH tunnel: `ssh -L 8001:127.0.0.1:8001 user@vm`, buka `http://127.0.0.1:8001` di mesin itu |
+| Semua bukti via curl | `-b jar` = kirim cookie sesi, `-c jar` = simpan cookie; jar dibuat oleh fungsi `login` |
+| `grep -c` mencetak `0` | exit code 1 itu normal, bukan error skrip |
+| Port bentrok | `ss -ltnp \| grep -E ':(8000\|8001)'`, hentikan pid lama |
 | Seeder gagal karena kunci | `DATA_ENCRYPTION_KEY` belum diisi 64 hex |
 | `.env` berubah setelah runner | seharusnya tidak; bandingkan `md5sum .env` sebelum/sesudah |
 | Deploy ulang | `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `config:cache` |
