@@ -62,6 +62,12 @@
             <a href="/">Beranda</a>
             <a href="{{ url('/'.$prefix.'/buku') }}">Buku</a>
             <a href="{{ url('/'.$prefix.'/peminjaman') }}">Peminjaman</a>
+            @if ($isVuln ? session('vuln_user_id') : auth()->check())
+                <a href="{{ url('/'.$prefix.'/profil') }}">Profil</a>
+                @if ($isVuln ? session('vuln_user_role') === 'admin' : auth()->user()->isAdmin())
+                    <a href="{{ url('/'.$prefix.'/anggota') }}">Anggota</a>
+                @endif
+            @endif
             @if ($isVuln)
                 <a href="{{ url('/secure/login') }}">Mode Secure</a>
                 @if ($vulnUser)

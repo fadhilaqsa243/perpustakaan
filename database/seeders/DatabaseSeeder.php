@@ -5,19 +5,22 @@ namespace Database\Seeders;
 use App\Models\Anggota;
 use App\Models\Buku;
 use App\Models\Peminjaman;
+use App\Services\AesGcmService;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $aes = app(AesGcmService::class);
+
         // Urutan ID: Admin=1, Fadil=2, Siti=3 (selaras TICKET-03: Fadil id=2, IDOR target peminjaman/2 milik Siti).
         Anggota::create([
             'nama' => 'Admin Perpus',
             'email' => 'admin@perpus.test',
             'password' => 'Password123!',
             'role' => 'admin',
-            'no_telepon' => '081100000001',
+            'no_telepon' => $aes->encrypt('081100000001'),
         ]);
 
         $fadil = Anggota::create([
@@ -25,7 +28,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'fadil@perpus.test',
             'password' => 'Rahasia123!',
             'role' => 'anggota',
-            'no_telepon' => '081200000002',
+            'no_telepon' => $aes->encrypt('081200000002'),
         ]);
 
         $siti = Anggota::create([
@@ -33,7 +36,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'siti@perpus.test',
             'password' => 'Rahasia123!',
             'role' => 'anggota',
-            'no_telepon' => '081300000003',
+            'no_telepon' => $aes->encrypt('081300000003'),
         ]);
 
         $buku = [

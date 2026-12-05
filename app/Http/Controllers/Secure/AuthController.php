@@ -7,6 +7,7 @@ use App\Models\Anggota;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Services\AesGcmService;
 
 class AuthController extends Controller
 {
@@ -37,7 +38,7 @@ class AuthController extends Controller
         return view('secure.register');
     }
 
-    public function register(Request $request)
+    public function register(Request $request, AesGcmService $aes)
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:100',
@@ -49,7 +50,7 @@ class AuthController extends Controller
         Anggota::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
-            'no_telepon' => $validated['no_telepon'],
+            'no_telepon' => $aes->encrypt($validated['no_telepon']),
             'password' => Hash::make($validated['password']),
             'role' => 'anggota', // role tidak pernah diambil dari input form
         ]);

@@ -11,8 +11,11 @@ Mengamankan kolom sensitif `anggota.no_telepon` menggunakan enkripsi autentikasi
 - `app/Services/AesGcmService.php`
 - `app/Http/Controllers/Secure/AuthController.php` (enkripsi `no_telepon` saat registrasi)
 - `app/Http/Controllers/Secure/AnggotaController.php` (tampilkan profil / daftar anggota dengan dekripsi hanya untuk pemilik/admin)
+- `app/Http/Controllers/Vuln/AnggotaController.php` (padanan paritas: profil & daftar anggota plaintext, tanpa cek admin)
 - `database/seeders/DatabaseSeeder.php` (update agar `no_telepon` akun seeder dienkripsi dengan `AesGcmService`)
-- `resources/views/secure/anggota/index.blade.php` & `profile.blade.php`
+- `resources/views/secure/anggota/index.blade.php` & `profil.blade.php`
+- `resources/views/vuln/anggota/index.blade.php` & `vuln/profil.blade.php` (padanan paritas)
+- `tests/Feature/AesGcmTest.php`
 
 ## 3. Spesifikasi Teknis
 1. **Generate Kunci 256-bit:**

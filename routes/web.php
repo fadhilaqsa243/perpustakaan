@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Secure\AnggotaController as SecureAnggotaController;
 use App\Http\Controllers\Secure\AuthController as SecureAuthController;
+use App\Http\Controllers\Vuln\AnggotaController;
 use App\Http\Controllers\Vuln\AuthController;
 use App\Http\Controllers\Vuln\BukuController;
 use App\Http\Controllers\Vuln\PeminjamanController;
@@ -18,6 +20,9 @@ Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function ()
 
     Route::middleware('vuln.session')->group(function () {
         Route::get('dashboard', fn () => view('vuln.dashboard'))->name('dashboard');
+        Route::get('profil', [AnggotaController::class, 'profil'])->name('profil');
+        Route::patch('profil', [AnggotaController::class, 'updateProfil'])->name('profil.update');
+        Route::get('anggota', [AnggotaController::class, 'index'])->name('anggota.index');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('buku', [BukuController::class, 'index'])->name('buku.index');
@@ -45,6 +50,9 @@ Route::prefix('secure')->name('secure.')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::get('dashboard', fn () => view('secure.dashboard'))->name('dashboard');
+        Route::get('profil', [SecureAnggotaController::class, 'profil'])->name('profil');
+        Route::patch('profil', [SecureAnggotaController::class, 'updateProfil'])->name('profil.update');
+        Route::get('anggota', [SecureAnggotaController::class, 'index'])->name('anggota.index');
         Route::post('logout', [SecureAuthController::class, 'logout'])->name('logout');
 
         // Placeholder, diimplementasikan pada TICKET-06.
