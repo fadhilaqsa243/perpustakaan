@@ -41,7 +41,7 @@ class AuthController extends Controller
         $request->session()->put('vuln_user_role', $user->role);
         $request->session()->put('vuln_user_name', $user->nama);
 
-        return redirect()->route('vuln.peminjaman.index');
+        return redirect()->route('vuln.dashboard');
     }
 
     public function showRegister()

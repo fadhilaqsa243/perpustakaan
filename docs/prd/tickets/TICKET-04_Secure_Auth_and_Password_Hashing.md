@@ -9,9 +9,10 @@ Membangun sistem registrasi, login, dan logout yang aman pada versi `/secure/*` 
 
 ## 2. Ruang Lingkup & File yang Dibuat/Diubah
 - `app/Http/Controllers/Secure/AuthController.php`
-- `resources/views/secure/auth/register.blade.php`
-- `resources/views/secure/auth/login.blade.php`
+- `resources/views/secure/register.blade.php`
+- `resources/views/secure/login.blade.php`
 - `resources/views/secure/dashboard.blade.php`
+- `resources/views/vuln/dashboard.blade.php` (padanan paritas UI)
 - `routes/web.php` (route `/secure/register`, `/secure/login`, `/secure/logout`, `/secure/dashboard`)
 
 ## 3. Spesifikasi Teknis

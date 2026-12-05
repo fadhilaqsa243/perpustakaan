@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Secure\AuthController as SecureAuthController;
 use App\Http\Controllers\Vuln\AuthController;
 use App\Http\Controllers\Vuln\BukuController;
 use App\Http\Controllers\Vuln\PeminjamanController;
@@ -16,6 +17,7 @@ Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function ()
     Route::get('test', fn () => 'Vuln mode active')->name('test');
 
     Route::middleware('vuln.session')->group(function () {
+        Route::get('dashboard', fn () => view('vuln.dashboard'))->name('dashboard');
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('buku', [BukuController::class, 'index'])->name('buku.index');
@@ -36,5 +38,17 @@ Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function ()
 
 // Versi aman.
 Route::prefix('secure')->name('secure.')->group(function () {
-    Route::get('login', fn () => 'Secure login (TICKET-04)')->name('login');
+    Route::get('login', [SecureAuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [SecureAuthController::class, 'login'])->name('login.attempt');
+    Route::get('register', [SecureAuthController::class, 'showRegister'])->name('register');
+    Route::post('register', [SecureAuthController::class, 'register'])->name('register.store');
+
+    Route::middleware('auth')->group(function () {
+        Route::get('dashboard', fn () => view('secure.dashboard'))->name('dashboard');
+        Route::post('logout', [SecureAuthController::class, 'logout'])->name('logout');
+
+        // Placeholder, diimplementasikan pada TICKET-06.
+        Route::get('buku', fn () => 'Secure buku (TICKET-06)')->name('buku.index');
+        Route::get('peminjaman', fn () => 'Secure peminjaman (TICKET-06)')->name('peminjaman.index');
+    });
 });
