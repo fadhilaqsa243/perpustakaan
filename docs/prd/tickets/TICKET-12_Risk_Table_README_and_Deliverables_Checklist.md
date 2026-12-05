@@ -32,9 +32,9 @@ Menyusun dokumentasi akhir repositori (`README.md`), draf Syarat 1 (Tabel Risiko
    - Template tabel deklarasi bantuan (AI/teman/sumber).
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] `README.md` jelas dan dapat diikuti untuk menjalankan project dari nol.
-- [ ] `SYARAT_01_TABEL_RISIKO.md` memenuhi seluruh rubrik Syarat 1.
-- [ ] Jumlah commit Git minimal 10 commit bertahap, dan tidak ada file sensitif (`.env`, `*.pem`) di `git status` / `git ls-files`.
+- [x] `README.md` jelas dan dapat diikuti untuk menjalankan project dari nol.
+- [x] `SYARAT_01_TABEL_RISIKO.md` memenuhi seluruh rubrik Syarat 1.
+- [x] Jumlah commit Git minimal 10 commit bertahap, dan tidak ada file sensitif (`.env`, `*.pem`) di `git status` / `git ls-files`.
 
 ## 5. Langkah Verifikasi
 ```bash

@@ -1,66 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Perpustakaan Mini — Dual Mode (Vulnerable vs Secure)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Tugas Keamanan Sistem Komputer: satu aplikasi Laravel 12 + SQLite yang memuat **dua versi sekaligus** — `/vuln/*` yang sengaja rentan dan `/secure/*` yang menerapkan kontrol keamanan. Semua data fiktif.
 
-## About Laravel
+> **Peringatan:** versi `/vuln/*` mengandung celah SQL Injection, XSS, IDOR, password plaintext, dan sesi lemah. Hanya boleh dijalankan di localhost/VM milik sendiri. Jangan pernah dideploy ke internet publik.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Login, registrasi, logout (dua mode).
+- CRUD buku + pencarian judul/penulis (dua mode).
+- Peminjaman buku: daftar, form pinjam, detail, kembalikan, hapus.
+- Profil anggota dan daftar anggota (admin).
+- Bukti serangan otomatis lewat Feature Test (SQLi, XSS, IDOR).
+- Enkripsi AES-256-GCM untuk nomor telepon di mode secure.
+- Konfigurasi deploy VM: Nginx HTTPS, hardening, UFW, backup terenkripsi + restore.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 2. Kebutuhan
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP **8.2+** (diuji pada 8.3) dengan ekstensi `openssl`, `pdo_sqlite`, `mbstring`, `xml`, `curl`.
+- Composer 2.
+- SQLite 3 (biasanya sudah termasuk PHP).
+- Node.js tidak wajib — aset memakai CSS inline dan satu file JS biasa.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 3. Setup dari nol
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+git clone <url-repo-lokal-anda> perpustakaan
+cd perpustakaan
 
-### Premium Partners
+composer install
+cp .env.example .env
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 1) Kunci aplikasi
+php artisan key:generate
 
-## Contributing
+# 2) Kunci enkripsi data (64 karakter hex). Tempel hasilnya ke DATA_ENCRYPTION_KEY di .env
+php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 3) Database + akun uji
+php artisan migrate:fresh --seed
 
-## Code of Conduct
+# 4) Jalankan
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka <http://127.0.0.1:8000>.
 
-## Security Vulnerabilities
+### Penting untuk localhost (HTTP)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`.env.example` menyetel `SESSION_SECURE_COOKIE=true` untuk server HTTPS. Di localhost tanpa TLS, cookie tidak akan dikirim dan login akan gagal. Set sementara:
 
-## License
+```env
+SESSION_SECURE_COOKIE=false
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Di VM dengan HTTPS, kembalikan ke `true`.
+
+### Mengaktifkan mode vulnerable
+
+```env
+ENABLE_VULN_ROUTES=true
+```
+
+Middleware `vuln.only` hanya mengizinkan akses dari `127.0.0.1`/`::1` (atau environment `testing`); selain itu `404`. Jika `false`, seluruh `/vuln/*` juga `404`.
+
+---
+
+## 4. Akun uji (fiktif)
+
+| Email | Password | Role | ID | Peran uji |
+| :-- | :-- | :-- | :-- | :-- |
+| `admin@perpus.test` | `Password123!` | admin | 1 | CRUD semua, lihat semua peminjaman |
+| `fadil@perpus.test` | `Rahasia123!` | anggota | 2 | penyerang (SQLi/XSS/IDOR) |
+| `siti@perpus.test` | `Rahasia123!` | anggota | 3 | pemilik data target |
+
+Peminjaman: `#1` milik Fadil, `#2` milik Siti.
+
+---
+
+## 5. Perbandingan `/vuln` vs `/secure`
+
+Tampilan kedua mode **identik** (layout, CSS, struktur HTML). Perbedaan hanya pada perilaku keamanan dan banner mode.
+
+| Aspek | `/vuln/*` | `/secure/*` |
+| :-- | :-- | :-- |
+| Password | Plaintext di database | `Hash::make()` bcrypt + salt unik |
+| Login | String SQL digabung langsung → SQLi bypass | `Auth::attempt()` + validasi email |
+| Pencarian buku | `LIKE '%$q%'` interpolasi → bocor semua data | Eloquent binding, input diperlakukan literal |
+| Output catatan | `{!! !!}` mentah → XSS tersimpan | `{{ }}` auto-escape + CSP |
+| Detail peminjaman | Tanpa cek pemilik → IDOR | `PeminjamanPolicy` → `403` |
+| Nomor telepon | Plaintext | AES-256-GCM (`AesGcmService`), nonce 12 byte |
+| Sesi | Tanpa regenerasi, bisa fixation | `session()->regenerate()`, cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` di HTTPS) |
+| Akses admin | Sebagian aksi tanpa cek role | Middleware `admin` → `403` |
+| Header HTTP | Tanpa CSP | CSP `script-src 'self'`, `X-Frame-Options: DENY`, `nosniff` |
+| Akses jaringan | Hanya localhost, `ENABLE_VULN_ROUTES=true` | Normal |
+
+---
+
+## 6. Bukti serangan (otomatis)
+
+```bash
+php artisan test
+```
+
+| Test | Isi |
+| :-- | :-- |
+| `VulnExploitTest` | SQLi login & pencarian, XSS mentah, IDOR bocor |
+| `SecureAuthTest` | registrasi aman, hash bcrypt, logout bersih |
+| `AesGcmTest` | roundtrip, nonce acak, tamper ditolak, 403 non-admin |
+| `SecureCrudTest` | CRUD aman, pencarian anti-SQLi, `anggota_id` dari sesi |
+| `SecurityHeadersTest` | CSP + header, escape XSS, audit `{!!` |
+| `SecureIdorTest` | 403 lintas akun, flag cookie |
+| `SecurityVerificationTest` | Syarat 2, 3, 8, 9, 10 + paritas view 1:1 |
+
+Contoh manual:
+
+```bash
+# SQLi login (vuln) — masuk sebagai user pertama
+curl -s -c /tmp/j -b /tmp/j http://127.0.0.1:8000/vuln/login > /tmp/l.html
+TOKEN=$(grep -o 'name="_token" value="[^"]*"' /tmp/l.html | head -1 | sed 's/.*value="//;s/"//')
+curl -s -b /tmp/j -c /tmp/j -o /dev/null -w '%{http_code} %{redirect_url}\n' \
+  --data-urlencode "_token=$TOKEN" --data-urlencode "email=' OR '1'='1' --" \
+  --data-urlencode 'password=x' http://127.0.0.1:8000/vuln/login
+```
+
+---
+
+## 7. Struktur singkat
+
+```
+app/Http/Controllers/Vuln/     # sengaja rentan
+app/Http/Controllers/Secure/   # aman
+app/Http/Middleware/           # vuln.only, vuln.session, admin, secure.headers
+app/Models/                    # Anggota, Buku, Peminjaman
+app/Policies/                  # PeminjamanPolicy (anti-IDOR)
+app/Services/AesGcmService.php # AES-256-GCM
+config/security.php            # enable_vuln_routes, data_encryption_key
+resources/views/{vuln,secure}/ # UI identik per halaman
+deploy/                        # nginx, hardening, UFW, backup
+docs/                          # PRD, ticket, tabel risiko, checklist laporan
+tests/Feature/                 # bukti before vs after
+```
+
+---
+
+## 8. Dokumen terkait
+
+- `docs/SYARAT_01_TABEL_RISIKO.md` — tabel risiko 5 aset (CIA) + pemetaan Syarat 2–10.
+- `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md` — bukti screenshot, rundown video 5 menit.
+- `deploy/INFRASTRUCTURE_GUIDE.md` — HTTPS, hardening, UFW di VM Ubuntu.
+- `deploy/BACKUP_RESTORE_GUIDE.md` — backup terenkripsi, cron, uji restore.
+- `docs/prd/` — PRD, aturan agen, tracker ticket.
+
+---
+
+## 9. Keamanan repository
+
+Yang **tidak boleh** masuk Git: `.env`, `*.key`, `*.pem`, `*.enc`, `backup.pass`, `database/database.sqlite`. Cek dengan:
+
+```bash
+git ls-files | grep -E "\.env$|\.pem$|\.key$|\.sqlite$|\.enc$" || echo "AMAN"
+```
