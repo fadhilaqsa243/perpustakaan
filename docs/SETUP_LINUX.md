@@ -77,6 +77,14 @@ composer install --no-interaction --prefer-dist
 
 Jika muncul error ekstensi, ulangi FASE 1 sesuai paket yang disebut.
 
+> ### ⏸ STOP — BUKTI #1 (tabel risiko)
+> ```bash
+> whoami; date
+> less docs/SYARAT_01_TABEL_RISIKO.md
+> ```
+> - Yang harus terlihat: minimal 5 aset, kolom CIA, pemetaan Syarat 2–10, dan paragraf risiko tertinggi. Tekan `q` setelah selesai.
+> - Simpan: `bukti-01-tabel-risiko.png`
+
 ---
 
 ## FASE 3 — Konfigurasi `.env`
@@ -169,6 +177,14 @@ Harapan: `46 passed` (angka bisa bertambah bila ada test baru), tanpa `FAIL`.
 > ```
 > - Yang harus terlihat: baris `Tests: ... passed` dan tidak ada `FAIL`.
 > - Simpan: `bukti-25-phpunit-hijau.png`
+
+> ### ⏸ STOP — BUKTI #5 (dua enkripsi nomor sama ≠ ciphertext)
+> ```bash
+> whoami; date
+> php artisan test --filter=AesGcmTest
+> ```
+> - Yang harus terlihat: 6 test lulus, termasuk `nonce acak membuat ciphertext berbeda` dan `roundtrip`.
+> - Simpan: `bukti-03-aesgcm-nonce.png`
 
 ---
 

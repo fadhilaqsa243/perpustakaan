@@ -62,7 +62,7 @@ whoami; date
 | 25 | — | `Tests: ... passed` | `php artisan test` |
 | 26 | — | commit ≥ 10 + `AMAN` | `git log --oneline \| wc -l`, `git ls-files \| grep ...` |
 
-Simpan nama file konsisten: `bukti-08-sqli-vuln.png`, `bukti-10-idor-403.png`, dst.
+Simpan nama file konsisten: `bukti-08-sqli-cari-vuln.png`, `bukti-10-idor-secure-403.png`, dst.
 
 ---
 
