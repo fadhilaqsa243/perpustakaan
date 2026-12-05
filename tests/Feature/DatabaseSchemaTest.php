@@ -24,8 +24,8 @@ class DatabaseSchemaTest extends TestCase
         $budi = Anggota::where('email', 'budi@perpus.test')->firstOrFail();
         $siti = Anggota::where('email', 'siti@perpus.test')->firstOrFail();
 
-        $this->assertSame(1, $budi->id);
-        $this->assertSame(2, $siti->id);
+        $this->assertSame(2, $budi->id);
+        $this->assertSame(3, $siti->id);
         $this->assertTrue($budi->isAdmin() === false);
         $this->assertTrue(Anggota::where('email', 'admin@perpus.test')->firstOrFail()->isAdmin());
 

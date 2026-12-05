@@ -11,7 +11,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Urutan ID sengaja: Budi=1, Siti=2 (target IDOR), Admin=3.
+        // Urutan ID: Admin=1, Budi=2, Siti=3 (selaras TICKET-03: Budi id=2, IDOR target peminjaman/2 milik Siti).
+        Anggota::create([
+            'nama' => 'Admin Perpus',
+            'email' => 'admin@perpus.test',
+            'password' => 'Password123!',
+            'role' => 'admin',
+            'no_telepon' => '081100000001',
+        ]);
+
         $budi = Anggota::create([
             'nama' => 'Budi Santoso',
             'email' => 'budi@perpus.test',
@@ -26,14 +34,6 @@ class DatabaseSeeder extends Seeder
             'password' => 'Rahasia123!',
             'role' => 'anggota',
             'no_telepon' => '081300000003',
-        ]);
-
-        Anggota::create([
-            'nama' => 'Admin Perpus',
-            'email' => 'admin@perpus.test',
-            'password' => 'Password123!',
-            'role' => 'admin',
-            'no_telepon' => '081100000001',
         ]);
 
         $buku = [
