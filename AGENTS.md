@@ -57,6 +57,11 @@ tests/Feature/                   # bukti before vs after
 ### Batas eksploitasi
 - Semua uji serangan (SQLi payload, `<script>alert('XSS')</script>`, IDOR, `nmap`) **hanya** di localhost/VM sendiri.
 - `/vuln/*` tidak boleh terekspos ke internet publik.
+- Jalankan mode vulnerable lewat `scripts/serve-vuln.sh` (TICKET-13), bukan dengan membuka host `0.0.0.0`.
+
+### Paritas Desain (wajib)
+- Halaman `/vuln/*` dan `/secure/*` harus **tampil identik**: satu layout `layouts/app.blade.php`, satu blok CSS, struktur HTML/label/kelas CSS 1:1.
+- Beda hanya: banner mode, data hasil query/otorisasi, dan perilaku keamanan (raw output vs escape, binding vs konkatenasi, 403, header HTTP).
 
 ### Git & remote
 - **Jangan pernah** `git push`, `git remote add`, atau mengakses repository milik orang lain.

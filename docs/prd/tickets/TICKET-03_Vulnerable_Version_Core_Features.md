@@ -42,9 +42,11 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
    - Ambil data langsung: `$peminjaman = Peminjaman::with(['anggota', 'buku'])->findOrFail($id);` tanpa mengecek apakah `$peminjaman->anggota_id` sama dengan user yang sedang login.
    - Tampilkan juga `no_telepon` anggota secara langsung di halaman detail.
    - **Hasil Uji:** Login sebagai Budi (`id=2`), lalu ubah URL menjadi `/vuln/peminjaman/2` (milik Siti) -> data peminjaman Siti tampil utuh.
+5. **Paritas Desain:** Semua halaman `/vuln/*` wajib memakai layout `layouts/app.blade.php` dan tampil **identik** dengan pasangan `/secure/*` (elemen, label, kelas CSS, struktur HTML 1:1). Perbedaan hanya boleh pada banner mode, data yang ditampilkan, dan perilaku keamanan (raw output/query). Rujuk `02_AI_AGENT_INSTRUCTIONS.md` §5.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
 - [ ] Seluruh route `/vuln/*` dibungkus middleware `vuln.only`.
+- [ ] Tampilan `/vuln/login`, `/vuln/buku`, `/vuln/peminjaman` identik dengan pasangan `/secure/*` (beda hanya banner mode + perilaku celah).
 - [ ] Payload `' OR '1'='1` berhasil membypass `/vuln/login` dan membocorkan data di `/vuln/buku`.
 - [ ] Payload `<script>alert('XSS')</script>` pada `catatan` memicu alert di `/vuln/peminjaman`.
 - [ ] Login sebagai Budi dan membuka `/vuln/peminjaman/2` menampilkan data milik Siti.

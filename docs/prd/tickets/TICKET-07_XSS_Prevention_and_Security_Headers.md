@@ -27,6 +27,7 @@ Memastikan seluruh data teks bebas milik pengguna (khususnya kolom `catatan` pad
 - [ ] Memasukkan `<script>alert('XSS')</script>` pada kolom `catatan` peminjaman di `/secure/peminjaman` tidak memicu pop-up alert.
 - [ ] Di halaman HTML, payload tampil aman sebagai teks literal `<script>alert('XSS')</script>`.
 - [ ] Header `Content-Security-Policy` muncul di tab Network Developer Tools pada route `/secure/*`.
+- [ ] Perubahan anti-XSS tidak mengubah tampilan: halaman `/secure/peminjaman` tetap identik dengan `/vuln/peminjaman` (beda hanya banner mode dan rendering payload).
 
 ## 5. Langkah Verifikasi
 ```bash

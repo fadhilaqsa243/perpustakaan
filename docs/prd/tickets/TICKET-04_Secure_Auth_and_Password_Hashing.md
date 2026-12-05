@@ -30,9 +30,11 @@ Membangun sistem registrasi, login, dan logout yang aman pada versi `/secure/*` 
 3. **Logout (`/secure/logout`):**
    - Menggunakan method `POST` (dengan `@csrf`).
    - Panggil `Auth::logout()`, `$request->session()->invalidate()`, dan `$request->session()->regenerateToken()`.
+4. **Paritas Desain:** View login/registrasi `/secure` wajib 1:1 dengan `resources/views/vuln/login.blade.php` (layout, label, kelas CSS, urutan elemen). Beda hanya banner mode dan perilaku autentikasi. Rujuk `02_AI_AGENT_INSTRUCTIONS.md` §5.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
 - [ ] Registrasi menolak password kurang dari 8 karakter.
+- [ ] Tampilan `/secure/login` & `/secure/register` identik dengan pasangan `/vuln/login` (beda hanya banner mode).
 - [ ] Tidak ada password plaintext di database SQLite maupun file log.
 - [ ] Dua akun dengan password identik (`budi@perpus.test` & `siti@perpus.test`, atau 2 akun baru hasil registrasi) memiliki nilai hash yang berbeda di kolom `anggota.password`.
 - [ ] Login dan logout berfungsi normal di `/secure/*`.

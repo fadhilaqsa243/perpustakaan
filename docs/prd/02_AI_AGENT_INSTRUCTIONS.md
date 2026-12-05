@@ -24,3 +24,17 @@ Ikuti seluruh aturan ini secara ketat saat mengerjakan setiap ticket pada projec
   1. Ringkasan file yang dibuat/diubah.
   2. Perintah terminal untuk menguji hasil ticket.
   3. Saran perintah `git add` dan `git commit` yang deskriptif.
+
+## 5. Aturan Desain: Paritas UI Vulnerable vs Secure (Wajib)
+
+Tujuan perbandingan before-after adalah keamanan, **bukan** perbedaan tampilan. Karena itu:
+
+- Setiap halaman `/vuln/*` **wajib punya pasangan** `/secure/*` dengan **tampilan identik**: layout, urutan elemen, label/teks, kelas CSS, struktur HTML 1:1.
+- Perbedaan yang boleh ada **hanya**:
+  1. Banner indikator mode di layout bersama (`MODE VULNERABLE - LOCALHOST ONLY` vs `MODE SECURE`).
+  2. Perilaku keamanan (raw query vs binding, `{!! !!}` vs `{{ }}`, policy/403, header HTTP, enkripsi nomor telepon).
+  3. Isi data yang tampil akibat perbedaan otorisasi/query.
+- Gunakan **satu** layout `resources/views/layouts/app.blade.php` dan **satu** blok CSS inline yang sama. Jangan membuat tema/CSS terpisah per mode.
+- Jangan menambah tombol, menu, atau fitur di salah satu mode saja tanpa padanan di mode lainnya.
+- Uji paritas: jalankan kedua halaman dengan data sama, lalu bandingkan struktur HTML (`diff` setelah membuang teks dinamis dan banner mode) — harus nihil.
+- Ticket runner mode vulnerable: `TICKET-13`.

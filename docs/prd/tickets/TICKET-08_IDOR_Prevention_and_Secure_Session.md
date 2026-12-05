@@ -33,6 +33,7 @@ Melindungi riwayat peminjaman anggota lain dari akses tidak sah (IDOR) melalui o
 - [ ] Login sebagai `budi@perpus.test`, lalu akses `/secure/peminjaman/1` (milik Budi) -> berhasil **200 OK**.
 - [ ] Login sebagai `admin@perpus.test`, akses `/secure/peminjaman/1` dan `/2` -> keduanya berhasil **200 OK**.
 - [ ] Cookie sesi memiliki flag `HttpOnly`, `Secure` (di HTTPS), dan `SameSite=Lax` di Developer Tools -> Application -> Cookies.
+- [ ] Halaman detail `/secure/peminjaman/{id}` tetap tampil identik dengan `/vuln/peminjaman/{id}` (beda hanya banner mode dan penanganan 403).
 
 ## 5. Langkah Verifikasi
 Uji lintas akun Budi vs Siti pada `/vuln/peminjaman/2` (berhasil bocor) vs `/secure/peminjaman/2` (403 Forbidden), dan periksa flag cookie di DevTools browser.

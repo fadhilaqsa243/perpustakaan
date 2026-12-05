@@ -32,9 +32,11 @@ Membangun fitur CRUD lengkap untuk `buku` dan `peminjaman` serta fitur pencarian
    - Anggota dapat membuat peminjaman baru (memilih buku yang stok > 0, mengisi `catatan`). Saat dipinjam, `anggota_id` diambil dari `Auth::id()` (bukan dari input form!).
    - Daftar peminjaman (`/secure/peminjaman`): jika `admin`, tampilkan semua; jika `anggota`, filter `where('anggota_id', Auth::id())`.
    - Admin dapat mengubah status peminjaman (`dipinjam` / `dikembalikan`) dan menghapus data peminjaman.
+4. **Paritas Desain:** View `/secure/buku`, `/secure/peminjaman`, dan detailnya wajib 1:1 dengan versi `/vuln` (layout, tabel, tombol, kelas CSS). Beda hanya banner mode dan perilaku keamanan. Rujuk `02_AI_AGENT_INSTRUCTIONS.md` §5.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
 - [ ] Seluruh operasi CRUD buku dan peminjaman berjalan lancar.
+- [ ] Tampilan `/secure/buku` & `/secure/peminjaman` identik dengan pasangan `/vuln` (beda hanya banner mode).
 - [ ] Memasukkan payload `' OR '1'='1` pada pencarian `/secure/buku` tidak menampilkan seluruh buku (hasil 0 data).
 - [ ] Memasukkan payload `' OR '1'='1` pada `/secure/login` ditolak dengan pesan error validasi/kredensial.
 - [ ] Pengguna biasa (`anggota`) mendapat HTTP 403 jika mencoba mengakses halaman tambah/edit/hapus buku.

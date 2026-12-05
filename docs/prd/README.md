@@ -10,7 +10,7 @@
 1. `01_PRD_Perpustakaan_Laravel_DualMode.md` — Product Requirements Document (PRD) lengkap yang mencakup arsitektur, skema database, spesifikasi fungsional, dan pemetaan 10 syarat keamanan.
 2. `02_AI_AGENT_INSTRUCTIONS.md` — Aturan main (system rules) untuk AI Coding Agent (Cursor, Windsurf, Claude Code, Cline, dll.) agar konsisten dan aman saat menulis kode.
 3. `TICKET_TRACKER.md` — Daftar pantau progres seluruh 12 ticket.
-4. `tickets/TICKET-01` s.d. `tickets/TICKET-12` — Ticket pengerjaan berurutan yang dirancang untuk dieksekusi sedikit demi sedikit oleh AI Agent.
+4. `tickets/TICKET-01` s.d. `tickets/TICKET-13` — Ticket pengerjaan berurutan yang dirancang untuk dieksekusi sedikit demi sedikit oleh AI Agent. (`TICKET-13` = script runner mode vulnerable, localhost-only.)
 
 ---
 
