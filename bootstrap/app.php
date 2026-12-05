@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'secure.headers' => SecurityHeaders::class,
         ]);
+
+        // Middleware `auth` hanya menjaga route /secure/*. Tanpa ini Laravel
+        // mencari named route `login` yang tidak ada dan menghasilkan 500.
+        $middleware->redirectGuestsTo('/secure/login');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

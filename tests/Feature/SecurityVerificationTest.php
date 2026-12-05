@@ -176,6 +176,12 @@ class SecurityVerificationTest extends TestCase
 
     // ------------------------------------------------------------------ Paritas
 
+    public function test_tamu_diarahkan_ke_login_secure_bukan_error_500(): void
+    {
+        $this->get('/secure/buku')->assertRedirect('/secure/login');
+        $this->get('/secure/peminjaman')->assertRedirect('/secure/login');
+    }
+
     public function test_paritas_desain_view_vuln_dan_secure_1_banding_1(): void
     {
         $relative = function (string $dir): array {
