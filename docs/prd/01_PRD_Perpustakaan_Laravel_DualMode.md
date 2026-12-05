@@ -50,8 +50,8 @@ Aplikasi memiliki dua peran (`admin` dan `anggota`). Seluruh data wajib fiktif:
 | Nama | Email | Role | Password Uji (Seeder) | Tujuan Pengujian |
 | :--- | :--- | :--- | :--- | :--- |
 | Admin Perpus | `admin@perpus.test` | `admin` | `Password123!` | Mengelola semua buku, anggota, dan peminjaman |
-| Budi Santoso | `budi@perpus.test` | `anggota` | `Rahasia123!` | Akun pengguna biasa A (uji IDOR & uji hash) |
-| Siti Rahma | `siti@perpus.test` | `anggota` | `Rahasia123!` | Akun pengguna biasa B (password sama dengan Budi untuk bukti salt unik, pemilik data target IDOR) |
+| Fadil | `fadil@perpus.test` | `anggota` | `Rahasia123!` | Akun pengguna biasa A (uji IDOR & uji hash) |
+| Siti Rahma | `siti@perpus.test` | `anggota` | `Rahasia123!` | Akun pengguna biasa B (password sama dengan Fadil untuk bukti salt unik, pemilik data target IDOR) |
 
 ---
 
@@ -120,7 +120,7 @@ Aplikasi memiliki dua peran (`admin` dan `anggota`). Seluruh data wajib fiktif:
 - Menggunakan `Hash::make()` (bcrypt/Argon2id) yang otomatis menghasilkan salt unik.
 - Validasi panjang password minimal 8 karakter.
 - Verifikasi menggunakan `Hash::check()` / `Auth::attempt()`.
-- **Bukti:** Screenshot isi tabel `anggota` di SQLite menunjukkan `budi@perpus.test` dan `siti@perpus.test` memiliki hash berbeda meski password aslinya identik.
+- **Bukti:** Screenshot isi tabel `anggota` di SQLite menunjukkan `fadil@perpus.test` dan `siti@perpus.test` memiliki hash berbeda meski password aslinya identik.
 
 ### Syarat 3: Enkripsi Data Sensitif (AES-256-GCM)
 - Target: kolom `anggota.no_telepon`.
@@ -161,7 +161,7 @@ Aplikasi memiliki dua peran (`admin` dan `anggota`). Seluruh data wajib fiktif:
 - **Secure (`/secure/peminjaman`):** Render menggunakan `{{ $item->catatan }}` (auto-escape HTML) + header `Content-Security-Policy` dasar. Payload tampil sebagai teks biasa.
 
 ### Syarat 10: Pencegahan IDOR & Pengamanan Sesi
-- **Vulnerable (`/vuln/peminjaman/{id}`):** Mengambil `Peminjaman::findOrFail($id)` tanpa cek kepemilikan. Budi bisa mengakses riwayat peminjaman milik Siti.
+- **Vulnerable (`/vuln/peminjaman/{id}`):** Mengambil `Peminjaman::findOrFail($id)` tanpa cek kepemilikan. Fadil bisa mengakses riwayat peminjaman milik Siti.
 - **Secure (`/secure/peminjaman/{id}`):** Verifikasi server-side (`PeminjamanPolicy` / cek `$peminjaman->anggota_id === Auth::id() || Auth::user()->role === 'admin'`, jika gagal return `403`).
 - Pengaturan cookie sesi: `SESSION_HTTP_ONLY=true`, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=lax`.
 - Logout memanggil `Auth::logout()`, `session()->invalidate()`, dan `session()->regenerateToken()`.

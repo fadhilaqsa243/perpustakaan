@@ -15,7 +15,7 @@ Menyusun dokumentasi akhir repositori (`README.md`), draf Syarat 1 (Tabel Risiko
 ## 3. Spesifikasi Teknis
 1. **`README.md` Final:**
    - Cara setup lokal (`composer install`, `cp .env.example .env`, generate `APP_KEY` & `DATA_ENCRYPTION_KEY`, `php artisan migrate:fresh --seed`).
-   - Tabel akun uji fiktif (`admin@perpus.test`, `budi@perpus.test`, `siti@perpus.test`).
+   - Tabel akun uji fiktif (`admin@perpus.test`, `fadil@perpus.test`, `siti@perpus.test`).
    - Tabel perbandingan jelas antara versi `/vuln` dan `/secure`.
 2. **`docs/SYARAT_01_TABEL_RISIKO.md`:**
    - 5 aset spesifik:

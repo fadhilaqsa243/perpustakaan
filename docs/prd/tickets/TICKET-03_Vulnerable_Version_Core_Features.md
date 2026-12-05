@@ -26,7 +26,7 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
      ```
    - Jika `$users` tidak kosong, simpan `vuln_user_id` dan `vuln_user_role` ke session tanpa `Auth::attempt()`.
    - **Hasil Uji:** Memasukkan `' OR '1'='1` pada kolom email (password bebas) langsung masuk sebagai user pertama (`admin@perpus.test`).
-   - Sediakan juga tombol/login normal (fallback cek `Hash::check` jika user mengetik email/password normal dari seeder) agar pengguna bisa login sebagai Budi untuk menguji XSS & IDOR.
+   - Sediakan juga tombol/login normal (fallback cek `Hash::check` jika user mengetik email/password normal dari seeder) agar pengguna bisa login sebagai Fadil untuk menguji XSS & IDOR.
 2. **Pencarian Buku Rentan SQL Injection (`/vuln/buku?q=...`):**
    - Query mentah:
      ```php
@@ -41,7 +41,7 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
 4. **Detail Peminjaman Rentan IDOR (`/vuln/peminjaman/{id}`):**
    - Ambil data langsung: `$peminjaman = Peminjaman::with(['anggota', 'buku'])->findOrFail($id);` tanpa mengecek apakah `$peminjaman->anggota_id` sama dengan user yang sedang login.
    - Tampilkan juga `no_telepon` anggota secara langsung di halaman detail.
-   - **Hasil Uji:** Login sebagai Budi (`id=2`), lalu ubah URL menjadi `/vuln/peminjaman/2` (milik Siti) -> data peminjaman Siti tampil utuh.
+   - **Hasil Uji:** Login sebagai Fadil (`id=2`), lalu ubah URL menjadi `/vuln/peminjaman/2` (milik Siti) -> data peminjaman Siti tampil utuh.
 5. **Paritas Desain:** Semua halaman `/vuln/*` wajib memakai layout `layouts/app.blade.php` dan tampil **identik** dengan pasangan `/secure/*` (elemen, label, kelas CSS, struktur HTML 1:1). Perbedaan hanya boleh pada banner mode, data yang ditampilkan, dan perilaku keamanan (raw output/query). Rujuk `02_AI_AGENT_INSTRUCTIONS.md` §5.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
@@ -49,7 +49,7 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
 - [ ] Tampilan `/vuln/login`, `/vuln/buku`, `/vuln/peminjaman` identik dengan pasangan `/secure/*` (beda hanya banner mode + perilaku celah).
 - [ ] Payload `' OR '1'='1` berhasil membypass `/vuln/login` dan membocorkan data di `/vuln/buku`.
 - [ ] Payload `<script>alert('XSS')</script>` pada `catatan` memicu alert di `/vuln/peminjaman`.
-- [ ] Login sebagai Budi dan membuka `/vuln/peminjaman/2` menampilkan data milik Siti.
+- [ ] Login sebagai Fadil dan membuka `/vuln/peminjaman/2` menampilkan data milik Siti.
 
 ## 5. Langkah Verifikasi
 Jalankan `php artisan serve`, buka `http://127.0.0.1:8000/vuln/login`, dan uji ketiga skenario serangan di atas secara manual di browser.

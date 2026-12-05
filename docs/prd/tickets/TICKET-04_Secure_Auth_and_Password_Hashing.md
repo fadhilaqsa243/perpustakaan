@@ -36,14 +36,14 @@ Membangun sistem registrasi, login, dan logout yang aman pada versi `/secure/*` 
 - [ ] Registrasi menolak password kurang dari 8 karakter.
 - [ ] Tampilan `/secure/login` & `/secure/register` identik dengan pasangan `/vuln/login` (beda hanya banner mode).
 - [ ] Tidak ada password plaintext di database SQLite maupun file log.
-- [ ] Dua akun dengan password identik (`budi@perpus.test` & `siti@perpus.test`, atau 2 akun baru hasil registrasi) memiliki nilai hash yang berbeda di kolom `anggota.password`.
+- [ ] Dua akun dengan password identik (`fadil@perpus.test` & `siti@perpus.test`, atau 2 akun baru hasil registrasi) memiliki nilai hash yang berbeda di kolom `anggota.password`.
 - [ ] Login dan logout berfungsi normal di `/secure/*`.
 
 ## 5. Langkah Verifikasi
 ```bash
 sqlite3 database/database.sqlite "SELECT email, substr(password, 1, 30) AS hash_preview FROM anggota;"
 ```
-Pastikan hash diawali `$2y$` (bcrypt) atau `$argon2id$` dan hash Budi berbeda dengan Siti.
+Pastikan hash diawali `$2y$` (bcrypt) atau `$argon2id$` dan hash Fadil berbeda dengan Siti.
 
 ## 6. Prompt Siap Pakai untuk AI Agent
 > Kerjakan `tickets/TICKET-04_Secure_Auth_and_Password_Hashing.md`. Buat fitur register (min 8 karakter, Hash::make), login (Auth::attempt + session regenerate), logout (invalidate + regenerateToken), dan dashboard dasar di bawah `/secure/*`.

@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Urutan ID: Admin=1, Budi=2, Siti=3 (selaras TICKET-03: Budi id=2, IDOR target peminjaman/2 milik Siti).
+        // Urutan ID: Admin=1, Fadil=2, Siti=3 (selaras TICKET-03: Fadil id=2, IDOR target peminjaman/2 milik Siti).
         Anggota::create([
             'nama' => 'Admin Perpus',
             'email' => 'admin@perpus.test',
@@ -20,9 +20,9 @@ class DatabaseSeeder extends Seeder
             'no_telepon' => '081100000001',
         ]);
 
-        $budi = Anggota::create([
-            'nama' => 'Budi Santoso',
-            'email' => 'budi@perpus.test',
+        $fadil = Anggota::create([
+            'nama' => 'Fadil',
+            'email' => 'fadil@perpus.test',
             'password' => 'Rahasia123!',
             'role' => 'anggota',
             'no_telepon' => '081200000002',
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
         }
 
         Peminjaman::create([
-            'anggota_id' => $budi->id,
+            'anggota_id' => $fadil->id,
             'buku_id' => 1,
             'tanggal_pinjam' => now()->subDays(7)->toDateString(),
             'status' => 'dipinjam',

@@ -29,11 +29,11 @@ Membangun skema database SQLite lengkap untuk tema Perpustakaan (`anggota`, `buk
 5. **Seeder (`DatabaseSeeder.php`):**
    - Buat 3 akun fiktif:
      - `admin@perpus.test` (role: `admin`, password: `Password123!`, no_telepon: `081100000001`)
-     - `budi@perpus.test` (role: `anggota`, password: `Rahasia123!`, no_telepon: `081200000002`)
+     - `fadil@perpus.test` (role: `anggota`, password: `Rahasia123!`, no_telepon: `081200000002`)
      - `siti@perpus.test` (role: `anggota`, password: `Rahasia123!`, no_telepon: `081300000003`)
    - **Catatan:** Password di seeder tetap di-hash dengan `Hash::make()` (untuk mode `/vuln` kita sediakan juga demo login raw SQLi di `TICKET-03`). Nomor telepon di seeder sementara plaintext dulu, nanti di-update agar terenkripsi saat `TICKET-05` selesai.
    - Buat minimal 5 data buku fiktif (topik keamanan komputer, jaringan, Linux, pemrograman, basis data).
-   - Buat minimal 2 data peminjaman awal: 1 milik Budi (`id=1`), 1 milik Siti (`id=2`) agar uji IDOR langsung bisa dilakukan.
+   - Buat minimal 2 data peminjaman awal: 1 milik Fadil (`id=1`), 1 milik Siti (`id=2`) agar uji IDOR langsung bisa dilakukan.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
 - [ ] `php artisan migrate:fresh --seed` berjalan sukses tanpa error di SQLite.

@@ -21,16 +21,16 @@ class DatabaseSchemaTest extends TestCase
         $this->assertSame(5, Buku::count());
         $this->assertSame(2, Peminjaman::count());
 
-        $budi = Anggota::where('email', 'budi@perpus.test')->firstOrFail();
+        $fadil = Anggota::where('email', 'fadil@perpus.test')->firstOrFail();
         $siti = Anggota::where('email', 'siti@perpus.test')->firstOrFail();
 
-        $this->assertSame(2, $budi->id);
+        $this->assertSame(2, $fadil->id);
         $this->assertSame(3, $siti->id);
-        $this->assertTrue($budi->isAdmin() === false);
+        $this->assertTrue($fadil->isAdmin() === false);
         $this->assertTrue(Anggota::where('email', 'admin@perpus.test')->firstOrFail()->isAdmin());
 
-        $this->assertTrue(Hash::check('Rahasia123!', $budi->password));
+        $this->assertTrue(Hash::check('Rahasia123!', $fadil->password));
         $this->assertTrue(Hash::check('Rahasia123!', $siti->password));
-        $this->assertNotSame($budi->password, $siti->password);
+        $this->assertNotSame($fadil->password, $siti->password);
     }
 }
