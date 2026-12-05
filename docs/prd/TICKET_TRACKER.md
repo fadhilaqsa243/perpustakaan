@@ -14,6 +14,6 @@ Centang (`[x]`) setiap ticket setelah selesai dikerjakan, diverifikasi, dan di-c
 | [x] | `TICKET-08` | Implementasi Anti-IDOR (Policy) & Secure Session Cookies | Syarat 10 | Minggu 3 |
 | [x] | `TICKET-09` | Automated Feature Tests (Bukti Before vs After) | Verifikasi Syarat 2, 3, 8, 9, 10 | Minggu 3 |
 | [x] | `TICKET-10` | Infrastruktur VM: HTTPS Nginx, Linux Hardening, & UFW | Syarat 4, 5, 6 | Minggu 2 |
-| [ ] | `TICKET-11` | Skrip Backup Terenkripsi, Cronjob, & Uji Restore | Syarat 7 | Minggu 2 |
+| [x] | `TICKET-11` | Skrip Backup Terenkripsi, Cronjob, & Uji Restore | Syarat 7 | Minggu 2 |
 | [ ] | `TICKET-12` | Tabel Risiko, README Final, & Checklist Laporan/Video | Syarat 1 & Deliverable | Minggu 3 |
 | [ ] | `TICKET-13` | Script Runner Mode Vulnerable (Localhost-Only) | Aturan Wajib & Pendukung demo Syarat 8–10 | Minggu 1 |

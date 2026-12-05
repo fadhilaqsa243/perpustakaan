@@ -33,8 +33,8 @@ Menyediakan skrip backup otomatis terenkripsi untuk database SQLite dan konfigur
    - Langkah uji 3 screenshot: (1) Hitung baris data awal, (2) Hapus sebagian data uji di SQLite, (3) Jalankan `restore.sh` dan verifikasi jumlah baris kembali sama.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] `backup.sh` dan `restore.sh` lolos cek sintaks (`bash -n`).
-- [ ] Tidak ada password backup yang di-hardcode di dalam skrip (membaca dari `/root/backup.pass` dengan `chmod 600`).
+- [x] `backup.sh` dan `restore.sh` lolos cek sintaks (`bash -n`).
+- [x] Tidak ada password backup yang di-hardcode di dalam skrip (membaca dari `/root/backup.pass` dengan `chmod 600`).
 
 ## 5. Langkah Verifikasi
 ```bash
