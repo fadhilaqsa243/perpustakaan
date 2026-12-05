@@ -11,9 +11,10 @@ Membangun fitur CRUD lengkap untuk `buku` dan `peminjaman` serta fitur pencarian
 - `app/Http/Controllers/Secure/BukuController.php`
 - `app/Http/Controllers/Secure/PeminjamanController.php`
 - `app/Http/Middleware/EnsureAdmin.php`
-- `resources/views/secure/buku/` (`index.blade.php`, `create.blade.php`, `edit.blade.php`)
-- `resources/views/secure/peminjaman/` (`index.blade.php`, `create.blade.php`, `edit.blade.php`, `show.blade.php`)
-- `routes/web.php`
+- `resources/views/secure/buku/` (`index.blade.php`, `form.blade.php`)
+- `resources/views/secure/peminjaman/` (`index.blade.php`, `form.blade.php`, `show.blade.php`)
+- `routes/web.php` (grup `/secure` dengan middleware `auth` + `admin`)
+- `tests/Feature/SecureCrudTest.php`
 
 ## 3. Spesifikasi Teknis
 1. **Pencarian Buku Aman (`/secure/buku?q=...`):**

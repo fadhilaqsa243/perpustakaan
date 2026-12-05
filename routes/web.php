@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Secure\AnggotaController as SecureAnggotaController;
 use App\Http\Controllers\Secure\AuthController as SecureAuthController;
+use App\Http\Controllers\Secure\BukuController as SecureBukuController;
+use App\Http\Controllers\Secure\PeminjamanController as SecurePeminjamanController;
 use App\Http\Controllers\Vuln\AnggotaController;
 use App\Http\Controllers\Vuln\AuthController;
 use App\Http\Controllers\Vuln\BukuController;
@@ -55,8 +57,24 @@ Route::prefix('secure')->name('secure.')->group(function () {
         Route::get('anggota', [SecureAnggotaController::class, 'index'])->name('anggota.index');
         Route::post('logout', [SecureAuthController::class, 'logout'])->name('logout');
 
-        // Placeholder, diimplementasikan pada TICKET-06.
-        Route::get('buku', fn () => 'Secure buku (TICKET-06)')->name('buku.index');
-        Route::get('peminjaman', fn () => 'Secure peminjaman (TICKET-06)')->name('peminjaman.index');
+        Route::get('buku', [SecureBukuController::class, 'index'])->name('buku.index');
+
+        Route::middleware('admin')->group(function () {
+            Route::get('buku/create', [SecureBukuController::class, 'create'])->name('buku.create');
+            Route::post('buku', [SecureBukuController::class, 'store'])->name('buku.store');
+            Route::get('buku/{buku}/edit', [SecureBukuController::class, 'edit'])->name('buku.edit');
+            Route::put('buku/{buku}', [SecureBukuController::class, 'update'])->name('buku.update');
+            Route::delete('buku/{buku}', [SecureBukuController::class, 'destroy'])->name('buku.destroy');
+        });
+
+        Route::get('peminjaman', [SecurePeminjamanController::class, 'index'])->name('peminjaman.index');
+        Route::get('peminjaman/create', [SecurePeminjamanController::class, 'create'])->name('peminjaman.create');
+        Route::post('peminjaman', [SecurePeminjamanController::class, 'store'])->name('peminjaman.store');
+        Route::get('peminjaman/{peminjaman}', [SecurePeminjamanController::class, 'show'])->name('peminjaman.show');
+
+        Route::middleware('admin')->group(function () {
+            Route::patch('peminjaman/{peminjaman}/kembalikan', [SecurePeminjamanController::class, 'kembalikan'])->name('peminjaman.kembalikan');
+            Route::delete('peminjaman/{peminjaman}', [SecurePeminjamanController::class, 'destroy'])->name('peminjaman.destroy');
+        });
     });
 });

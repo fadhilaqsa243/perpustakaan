@@ -22,7 +22,7 @@ class PeminjamanController extends Controller
 
     public function create()
     {
-        return view('vuln.peminjaman.form', ['buku' => Buku::orderBy('judul')->get()]);
+        return view('vuln.peminjaman.form', ['buku' => Buku::where('stok', '>', 0)->orderBy('judul')->get()]);
     }
 
     public function store(Request $request)

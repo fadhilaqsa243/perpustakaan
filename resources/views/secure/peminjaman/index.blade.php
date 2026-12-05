@@ -1,0 +1,57 @@
+@extends('layouts.app', ['mode' => 'secure'])
+
+@section('title', 'Peminjaman — Mode Secure')
+
+@section('content')
+    <div class="page-head">
+        <h1>Peminjaman</h1>
+        <a class="btn" href="{{ route('secure.peminjaman.create') }}">Pinjam Buku</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Buku</th>
+                <th>Anggota</th>
+                <th>Tanggal Pinjam</th>
+                <th>Status</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($peminjaman as $item)
+                <tr>
+                    <td>{{ $item->id }}</td>
+                    <td>{{ $item->buku?->judul }}</td>
+                    <td>{{ $item->anggota?->nama }}</td>
+                    <td>{{ $item->tanggal_pinjam?->format('d/m/Y') }}</td>
+                    <td><span class="badge">{{ $item->status }}</span></td>
+                    <td>{{ $item->catatan }}</td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-plain btn-small" href="{{ route('secure.peminjaman.show', $item->id) }}">Detail</a>
+                            @if (auth()->user()->isAdmin())
+                                @if ($item->status === 'dipinjam')
+                                    <form method="POST" action="{{ route('secure.peminjaman.kembalikan', $item->id) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="btn btn-plain btn-small" type="submit">Kembalikan</button>
+                                    </form>
+                                @endif
+                                <form method="POST" action="{{ route('secure.peminjaman.destroy', $item->id) }}" onsubmit="return confirm('Hapus peminjaman ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-danger btn-small" type="submit">Hapus</button>
+                                </form>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="7" class="muted">Belum ada peminjaman.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+@endsection
