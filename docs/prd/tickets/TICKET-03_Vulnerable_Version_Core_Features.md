@@ -11,9 +11,13 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
 - `app/Http/Controllers/Vuln/AuthController.php`
 - `app/Http/Controllers/Vuln/BukuController.php`
 - `app/Http/Controllers/Vuln/PeminjamanController.php`
+- `app/Http/Middleware/EnsureVulnSession.php` (guard sesi `vuln_user_id`, redirect ke `/vuln/login`)
 - `resources/views/vuln/login.blade.php`
+- `resources/views/vuln/register.blade.php`
 - `resources/views/vuln/buku/index.blade.php`
+- `resources/views/vuln/buku/form.blade.php`
 - `resources/views/vuln/peminjaman/index.blade.php`
+- `resources/views/vuln/peminjaman/form.blade.php`
 - `resources/views/vuln/peminjaman/show.blade.php`
 - `routes/web.php` (grup route `/vuln` dengan middleware `vuln.only`)
 
@@ -50,6 +54,7 @@ Membangun versi aplikasi yang sengaja rentan di bawah prefix `/vuln/*` (terprote
 - [ ] Payload `' OR '1'='1` berhasil membypass `/vuln/login` dan membocorkan data di `/vuln/buku`.
 - [ ] Payload `<script>alert('XSS')</script>` pada `catatan` memicu alert di `/vuln/peminjaman`.
 - [ ] Login sebagai Fadil dan membuka `/vuln/peminjaman/2` menampilkan data milik Siti.
+- [ ] CRUD buku & peminjaman berjalan di `/vuln/*` (tanpa cek role pada sebagian aksi demo) sebagai padanan fitur `/secure/*`.
 
 ## 5. Langkah Verifikasi
 Jalankan `php artisan serve`, buka `http://127.0.0.1:8000/vuln/login`, dan uji ketiga skenario serangan di atas secara manual di browser.
