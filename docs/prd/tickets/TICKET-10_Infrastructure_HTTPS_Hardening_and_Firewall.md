@@ -32,8 +32,8 @@ Menyediakan file konfigurasi dan skrip dokumentasi siap pakai untuk deployment a
    - `ufw enable`
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] Seluruh file konfigurasi dan skrip di folder `deploy/` rapi, memiliki komentar jelas, dan tidak mengandung kunci privat atau password nyata.
-- [ ] `deploy/INFRASTRUCTURE_GUIDE.md` memuat urutan perintah untuk mengambil bukti tangkapan layar Syarat 4, 5, dan 6.
+- [x] Seluruh file konfigurasi dan skrip di folder `deploy/` rapi, memiliki komentar jelas, dan tidak mengandung kunci privat atau password nyata.
+- [x] `deploy/INFRASTRUCTURE_GUIDE.md` memuat urutan perintah untuk mengambil bukti tangkapan layar Syarat 4, 5, dan 6.
 
 ## 5. Langkah Verifikasi
 ```bash
