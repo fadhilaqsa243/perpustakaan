@@ -66,6 +66,10 @@ netstat -ano | grep 8001
 
 Dari mesin lain di jaringan, `curl http://<ip-host>:8001/` harus gagal konek.
 
+## Script bukti (screenshot)
+
+Untuk pengambilan bukti tugas ada script terpisah di `scripts/bukti/` (nmap sebelum/sesudah UFW, jumlah DB sebelum/sesudah hapus, restore, dan tampilan DB ter-hash). Lihat `scripts/bukti/README.md`.
+
 ## Batasan
 
 - Skrip ini untuk **lokal**. Jangan menambahkan opsi `--host=0.0.0.0`, jangan membuka firewall, jangan menjalankannya di server publik.
