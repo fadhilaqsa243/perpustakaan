@@ -5,7 +5,7 @@ Centang (`[x]`) setiap ticket setelah selesai dikerjakan, diverifikasi, dan di-c
 | Status | ID | Judul Ticket | Syarat Terkait | Target Fase |
 | :---: | :--- | :--- | :--- | :--- |
 | [x] | `TICKET-01` | Project Setup Laravel, SQLite, Env, & Dual-Mode Guard | Dasar & Aturan Wajib | Minggu 1 |
-| [ ] | `TICKET-02` | Database Migrations, Eloquent Models, & Dummy Seeders | Dasar & Akun Uji | Minggu 1 |
+| [x] | `TICKET-02` | Database Migrations, Eloquent Models, & Dummy Seeders | Dasar & Akun Uji | Minggu 1 |
 | [ ] | `TICKET-03` | Implementasi Versi Vulnerable (`/vuln/*`: SQLi, XSS, IDOR) | Persiapan Syarat 8, 9, 10 | Minggu 1 |
 | [ ] | `TICKET-04` | Implementasi Autentikasi Aman & Password Hash + Salt | Syarat 2 | Minggu 1 |
 | [ ] | `TICKET-05` | Implementasi Enkripsi AES-256-GCM untuk Nomor Telepon | Syarat 3 | Minggu 1 |
