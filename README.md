@@ -152,6 +152,7 @@ tests/Feature/                 # bukti before vs after
 ## 8. Dokumen terkait
 
 - `docs/SYARAT_01_TABEL_RISIKO.md` — tabel risiko 5 aset (CIA) + pemetaan Syarat 2–10.
+- `docs/SETUP_LINUX.md` — setup dari nol di VM Linux, dengan titik henti screenshot.
 - `docs/CHECKLIST_LAPORAN_DAN_VIDEO.md` — bukti screenshot, rundown video 5 menit.
 - `deploy/INFRASTRUCTURE_GUIDE.md` — HTTPS, hardening, UFW di VM Ubuntu.
 - `deploy/BACKUP_RESTORE_GUIDE.md` — backup terenkripsi, cron, uji restore.
