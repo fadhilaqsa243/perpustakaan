@@ -26,11 +26,11 @@ Menyediakan satu perintah untuk menyalakan aplikasi dalam **mode vulnerable** ta
 4. **Jangan** membuat script yang memakai `--host=0.0.0.0`, `php -S 0.0.0.0`, atau membuka firewall.
 
 ## 4. Kriteria Penerimaan (Acceptance Criteria)
-- [ ] `bash scripts/serve-vuln.sh` menyalakan server di `http://127.0.0.1:8001` dan `/vuln/login` dapat diakses.
-- [ ] `.env` **tidak berubah** setelah script dijalankan (tetap `ENABLE_VULN_ROUTES` sesuai nilai awal).
-- [ ] Server hanya listen di loopback (`netstat -ano | grep 8001` menunjukkan `127.0.0.1:8001`, bukan `0.0.0.0:8001`).
-- [ ] `scripts/serve-vuln.bat` berfungsi sama di Windows CMD.
-- [ ] Mode secure (port 8000, `ENABLE_VULN_ROUTES=false`) tetap mengembalikan `404` untuk `/vuln/*`.
+- [x] `bash scripts/serve-vuln.sh` menyalakan server di `http://127.0.0.1:8001` dan `/vuln/login` dapat diakses.
+- [x] `.env` **tidak berubah** setelah script dijalankan (tetap `ENABLE_VULN_ROUTES` sesuai nilai awal).
+- [x] Server hanya listen di loopback (`netstat -ano | grep 8001` menunjukkan `127.0.0.1:8001`, bukan `0.0.0.0:8001`).
+- [x] `scripts/serve-vuln.bat` berfungsi sama di Windows CMD.
+- [x] Mode secure (port 8000, `ENABLE_VULN_ROUTES=false`) tetap mengembalikan `404` untuk `/vuln/*`.
 
 ## 5. Langkah Verifikasi
 ```bash
