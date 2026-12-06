@@ -80,7 +80,9 @@
                     <a href="{{ url('/vuln/login') }}">Masuk</a>
                 @endif
             @else
-                <a href="{{ url('/vuln/login') }}">Mode Vulnerable</a>
+                @if (config('security.enable_vuln_routes'))
+                    <a href="{{ url('/vuln/login') }}">Mode Vulnerable</a>
+                @endif
                 @if (auth()->check())
                     <span class="muted">{{ auth()->user()->nama }} ({{ auth()->user()->role }})</span>
                     <form method="POST" action="{{ url('/secure/logout') }}">

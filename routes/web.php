@@ -10,7 +10,12 @@ use App\Http\Controllers\Vuln\BukuController;
 use App\Http\Controllers\Vuln\PeminjamanController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome_mode'));
+Route::get('/', function () {
+    // Di server/VM, mode vulnerable dimatikan: langsung arahkan ke aplikasi aman.
+    return config('security.enable_vuln_routes')
+        ? view('welcome_mode')
+        : redirect()->route('secure.login');
+});
 
 // Versi rentan: hanya localhost dan hanya jika ENABLE_VULN_ROUTES=true.
 Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function () {

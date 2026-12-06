@@ -164,7 +164,7 @@ cd "$PROJECT"
 php artisan test
 ```
 
-Harapan: `47 passed`, tanpa `FAIL`.
+Harapan: `49 passed`, tanpa `FAIL`.
 
 ---
 
@@ -177,7 +177,7 @@ cd "$PROJECT"
 bash scripts/serve-secure.sh
 ```
 
-Skrip memverifikasi `/secure/login` 200 dan `/vuln/test` 404, lalu menahan server.
+Skrip memverifikasi `/secure/login` 200 dan `/vuln/test` 404, lalu menahan server. Karena mode vulnerable nonaktif, beranda `/` juga dialihkan ke `/secure/login`.
 
 Terminal 2 (opsional, untuk demo):
 
@@ -249,13 +249,17 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Set `.env` server: `APP_ENV=production`, `APP_DEBUG=false`, `ENABLE_VULN_ROUTES=false`, `SESSION_SECURE_COOKIE=true`, lalu:
+Set `.env` server: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<ip-vm>`, `ENABLE_VULN_ROUTES=false`, `SESSION_SECURE_COOKIE=true`.
+
+Dengan `ENABLE_VULN_ROUTES=false`, VM **hanya menjalankan mode aman**: `/vuln/*` selalu 404, beranda `/` dialihkan ke `/secure/login`, dan tautan Mode Vulnerable tidak dirender. Lalu:
 
 ```bash
 sudo php artisan config:clear
 IP=$(hostname -I | awk '{print $1}')
-curl -kI "https://$IP/" | head -3
-curl -k -o /dev/null -w 'vuln => %{http_code}\n' "https://$IP/vuln/login"   # 404
+curl -k -o /dev/null -w 'beranda => %{http_code} -> %{redirect_url}\n' "https://$IP/"   # 302 -> /secure/login
+curl -k -o /dev/null -w 'secure  => %{http_code}\n' "https://$IP/secure/login"          # 200
+curl -k -o /dev/null -w 'vuln    => %{http_code}\n' "https://$IP/vuln/login"            # 404
+curl -k -s "https://$IP/secure/login" | grep -c '/vuln/login'                           # 0
 ```
 
 ---

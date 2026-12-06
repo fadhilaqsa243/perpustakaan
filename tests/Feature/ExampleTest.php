@@ -12,6 +12,8 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        config(['security.enable_vuln_routes' => true]);
+
         $response = $this->get('/');
 
         $response->assertStatus(200);

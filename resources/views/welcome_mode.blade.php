@@ -19,7 +19,7 @@
             @if (config('security.enable_vuln_routes'))
                 <a class="btn btn-danger" href="{{ url('/vuln/login') }}">Masuk Mode Vulnerable</a>
             @else
-                <a class="btn btn-danger" href="{{ url('/vuln/login') }}" aria-disabled="true">Nonaktif</a>
+                <span class="btn btn-danger" aria-disabled="true">Nonaktif di server ini</span>
             @endif
         </div>
         <div class="card">
