@@ -64,8 +64,8 @@ tests/Feature/                   # bukti before vs after
 - Beda hanya: banner mode, data hasil query/otorisasi, dan perilaku keamanan (raw output vs escape, binding vs konkatenasi, 403, header HTTP).
 
 ### Git & remote
-- **Jangan pernah** `git push`, `git remote add`, atau mengakses repository milik orang lain.
-- Git hanya lokal. Jangan commit secret, key, `.env`, atau database.
+- `git push` ke remote milik sendiri (`origin`) diizinkan.
+- Jangan commit secret, key, `.env`, atau database.
 
 ## 4. Aturan Data & Skema
 
