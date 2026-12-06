@@ -90,7 +90,7 @@ echo   GET /secure/login -^> !SECURE_LOGIN!  (harus 200)
 echo.
 echo Buka: %BASE%/vuln/login
 setlocal DisableDelayedExpansion
-echo Akun uji: fadil@perpus.test / Rahasia123!
+echo Akun uji: fadil@perpus.test / fadil12345678
 endlocal
 echo.
 echo Tekan tombol apa saja untuk menghentikan server...

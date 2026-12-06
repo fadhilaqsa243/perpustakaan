@@ -76,7 +76,7 @@ Middleware `vuln.only` hanya mengizinkan akses dari `127.0.0.1`/`::1` (atau envi
 | Email | Password | Role | ID | Peran uji |
 | :-- | :-- | :-- | :-- | :-- |
 | `admin@perpus.test` | `Password123!` | admin | 1 | CRUD semua, lihat semua peminjaman |
-| `fadil@perpus.test` | `Rahasia123!` | anggota | 2 | penyerang (SQLi/XSS/IDOR) |
+| `fadil@perpus.test` | `fadil12345678` | anggota | 2 | penyerang (SQLi/XSS/IDOR) |
 | `siti@perpus.test` | `Rahasia123!` | anggota | 3 | pemilik data target |
 
 Peminjaman: `#1` milik Fadil, `#2` milik Siti.

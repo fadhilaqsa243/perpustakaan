@@ -145,6 +145,16 @@ sqlite3 database/database.sqlite "SELECT id, anggota_id, buku_id, status FROM pe
 
 Harapan: 3 anggota (id 1 admin, 2 Fadil, 3 Siti), 5 buku, 2 peminjaman (#1 Fadil, #2 Siti).
 
+### Akun uji (hasil seeder)
+
+| Email | Password | Role | Dipakai untuk |
+| :-- | :-- | :-- | :-- |
+| `admin@perpus.test` | `Password123!` | admin | CRUD semua data |
+| `fadil@perpus.test` | `fadil12345678` | anggota | penyerang (SQLi/XSS/IDOR) |
+| `siti@perpus.test` | `Rahasia123!` | anggota | pemilik data target IDOR |
+
+Login lewat `/secure/login` (atau `/vuln/login` saat mode vulnerable). Password tersimpan sebagai hash bcrypt, bukan plaintext.
+
 ---
 
 ## FASE 5 — Uji otomatis
@@ -179,7 +189,7 @@ login() { local t; t=$(curl -s -c "$4" "$1/login" | token)
     --data-urlencode "_token=$t" --data-urlencode "email=$2" --data-urlencode "password=$3" "$1/login"; }
 
 login "$S/secure" admin@perpus.test 'Password123!' /tmp/admin.jar
-login "$S/secure" fadil@perpus.test 'Rahasia123!'  /tmp/fadil.jar
+login "$S/secure" fadil@perpus.test 'fadil12345678'  /tmp/fadil.jar
 ```
 
 ---
@@ -209,7 +219,7 @@ bash scripts/serve-vuln.sh
 Demo cepat (opsional, untuk video — tanpa screenshot):
 
 ```bash
-login "$V/vuln" fadil@perpus.test 'Rahasia123!' /tmp/fadilv.jar
+login "$V/vuln" fadil@perpus.test 'fadil12345678' /tmp/fadilv.jar
 
 # SQLi pencarian: 5 buku di vuln, 0 di secure
 curl -s -b /tmp/fadilv.jar "$V/vuln/buku?q=%27%20OR%20%271%27%3D%271" | grep -c 'BK-00'

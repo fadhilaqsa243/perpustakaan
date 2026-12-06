@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
         $fadil = Anggota::create([
             'nama' => 'Fadil',
             'email' => 'fadil@perpus.test',
-            'password' => 'Rahasia123!',
+            'password' => 'fadil12345678',
             'role' => 'anggota',
             'no_telepon' => $aes->encrypt('081200000002'),
         ]);

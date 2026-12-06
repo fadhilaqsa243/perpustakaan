@@ -105,7 +105,7 @@ Verifikasi:
 
 ${VULN_TEST} != 200 atau ${SECURE_LOGIN} != 200 berarti setup gagal.
 Buka: ${BASE}/vuln/login
-Akun uji: fadil@perpus.test / Rahasia123!  (atau admin@perpus.test / Password123!)
+Akun uji: fadil@perpus.test / fadil12345678  (atau admin@perpus.test / Password123!)
 
 Tekan Ctrl+C untuk berhenti.
 EOF
