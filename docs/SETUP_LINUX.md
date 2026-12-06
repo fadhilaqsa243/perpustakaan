@@ -164,7 +164,7 @@ cd "$PROJECT"
 php artisan test
 ```
 
-Harapan: `49 passed`, tanpa `FAIL`.
+Harapan: `52 passed`, tanpa `FAIL`.
 
 ---
 

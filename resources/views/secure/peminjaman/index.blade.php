@@ -4,7 +4,12 @@
 
 @section('content')
     <div class="page-head">
-        <h1>Peminjaman</h1>
+        <div>
+            <h1>{{ $lihatSemua ? 'Semua Peminjaman' : 'Peminjaman Saya' }}</h1>
+            @if ($lihatSemua)
+                <p class="muted" style="margin:4px 0 0">Anda login sebagai admin — seluruh peminjaman anggota ditampilkan.</p>
+            @endif
+        </div>
         <a class="btn" href="{{ route('secure.peminjaman.create') }}">Pinjam Buku</a>
     </div>
 

@@ -17,7 +17,10 @@ class PeminjamanController extends Controller
             $query->where('anggota_id', session('vuln_user_id'));
         }
 
-        return view('vuln.peminjaman.index', ['peminjaman' => $query->get()]);
+        return view('vuln.peminjaman.index', [
+            'peminjaman' => $query->get(),
+            'lihatSemua' => session('vuln_user_role') === 'admin',
+        ]);
     }
 
     public function create()

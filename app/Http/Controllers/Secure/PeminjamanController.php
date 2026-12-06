@@ -20,7 +20,10 @@ class PeminjamanController extends Controller
             $query->where('anggota_id', Auth::id());
         }
 
-        return view('secure.peminjaman.index', ['peminjaman' => $query->get()]);
+        return view('secure.peminjaman.index', [
+            'peminjaman' => $query->get(),
+            'lihatSemua' => Auth::user()->isAdmin(),
+        ]);
     }
 
     public function create()
