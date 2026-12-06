@@ -49,9 +49,9 @@ Aplikasi memiliki dua peran (`admin` dan `anggota`). Seluruh data wajib fiktif:
 
 | Nama | Email | Role | Password Uji (Seeder) | Tujuan Pengujian |
 | :--- | :--- | :--- | :--- | :--- |
-| Admin Perpus | `admin@perpus.test` | `admin` | `Password123!` | Mengelola semua buku, anggota, dan peminjaman |
+| Admin Perpus | `admin@perpus.test` | `admin` | `fadil12345678` | Mengelola semua buku, anggota, dan peminjaman |
 | Fadil | `fadil@perpus.test` | `anggota` | `fadil12345678` | Akun pengguna biasa A (uji IDOR & uji hash) |
-| Siti Rahma | `siti@perpus.test` | `anggota` | `Rahasia123!` | Akun pengguna biasa B (pemilik data target IDOR) |
+| Siti Rahma | `siti@perpus.test` | `anggota` | `fadil12345678` | Akun pengguna biasa B (password sama dengan Fadil untuk bukti salt unik, pemilik data target IDOR) |
 
 ---
 
@@ -120,7 +120,7 @@ Aplikasi memiliki dua peran (`admin` dan `anggota`). Seluruh data wajib fiktif:
 - Menggunakan `Hash::make()` (bcrypt/Argon2id) yang otomatis menghasilkan salt unik.
 - Validasi panjang password minimal 8 karakter.
 - Verifikasi menggunakan `Hash::check()` / `Auth::attempt()`.
-- **Bukti:** Screenshot isi tabel `anggota` di SQLite menunjukkan dua akun dengan password identik (mis. dua akun hasil registrasi) memiliki hash berbeda; hash `fadil@perpus.test` juga tidak sama dengan `siti@perpus.test`.
+- **Bukti:** Screenshot isi tabel `anggota` di SQLite menunjukkan `fadil@perpus.test` dan `siti@perpus.test` memiliki hash berbeda meski password aslinya identik.
 
 ### Syarat 3: Enkripsi Data Sensitif (AES-256-GCM)
 - Target: kolom `anggota.no_telepon`.

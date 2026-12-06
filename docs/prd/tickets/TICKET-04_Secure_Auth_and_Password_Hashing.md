@@ -37,7 +37,7 @@ Membangun sistem registrasi, login, dan logout yang aman pada versi `/secure/*` 
 - [ ] Registrasi menolak password kurang dari 8 karakter.
 - [ ] Tampilan `/secure/login` & `/secure/register` identik dengan pasangan `/vuln/login` (beda hanya banner mode).
 - [ ] Tidak ada password plaintext di database SQLite maupun file log.
-- [ ] Dua akun dengan password identik (mis. 2 akun baru hasil registrasi) memiliki nilai hash yang berbeda di kolom `anggota.password`.
+- [ ] Dua akun dengan password identik (`fadil@perpus.test` & `siti@perpus.test`, atau 2 akun baru hasil registrasi) memiliki nilai hash yang berbeda di kolom `anggota.password`.
 - [ ] Login dan logout berfungsi normal di `/secure/*`.
 
 ## 5. Langkah Verifikasi

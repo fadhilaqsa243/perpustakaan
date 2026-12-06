@@ -149,9 +149,9 @@ Harapan: 3 anggota (id 1 admin, 2 Fadil, 3 Siti), 5 buku, 2 peminjaman (#1 Fadil
 
 | Email | Password | Role | Dipakai untuk |
 | :-- | :-- | :-- | :-- |
-| `admin@perpus.test` | `Password123!` | admin | CRUD semua data |
+| `admin@perpus.test` | `fadil12345678` | admin | CRUD semua data |
 | `fadil@perpus.test` | `fadil12345678` | anggota | penyerang (SQLi/XSS/IDOR) |
-| `siti@perpus.test` | `Rahasia123!` | anggota | pemilik data target IDOR |
+| `siti@perpus.test` | `fadil12345678` | anggota | pemilik data target IDOR |
 
 Login lewat `/secure/login` (atau `/vuln/login` saat mode vulnerable). Password tersimpan sebagai hash bcrypt, bukan plaintext.
 
@@ -188,7 +188,7 @@ login() { local t; t=$(curl -s -c "$4" "$1/login" | token)
   curl -s -b "$4" -c "$4" -o /dev/null -w '%{http_code} -> %{redirect_url}\n' \
     --data-urlencode "_token=$t" --data-urlencode "email=$2" --data-urlencode "password=$3" "$1/login"; }
 
-login "$S/secure" admin@perpus.test 'Password123!' /tmp/admin.jar
+login "$S/secure" admin@perpus.test 'fadil12345678' /tmp/admin.jar
 login "$S/secure" fadil@perpus.test 'fadil12345678'  /tmp/fadil.jar
 ```
 

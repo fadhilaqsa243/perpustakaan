@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         Anggota::create([
             'nama' => 'Admin Perpus',
             'email' => 'admin@perpus.test',
-            'password' => 'Password123!',
+            'password' => 'fadil12345678',
             'role' => 'admin',
             'no_telepon' => $aes->encrypt('081100000001'),
         ]);
@@ -34,17 +34,18 @@ class DatabaseSeeder extends Seeder
         $siti = Anggota::create([
             'nama' => 'Siti Rahma',
             'email' => 'siti@perpus.test',
-            'password' => 'Rahasia123!',
+            'password' => 'fadil12345678',
             'role' => 'anggota',
             'no_telepon' => $aes->encrypt('081300000003'),
         ]);
 
+        // Sampul: file lokal di public/covers/ (aset dari covers.openlibrary.org, hak cipta milik penerbit).
         $buku = [
-            ['kode_buku' => 'BK-001', 'judul' => 'Keamanan Sistem Komputer', 'penulis' => 'Andi Wijaya', 'stok' => 3],
-            ['kode_buku' => 'BK-002', 'judul' => 'Jaringan Komputer Dasar', 'penulis' => 'Rina Kusuma', 'stok' => 2],
-            ['kode_buku' => 'BK-003', 'judul' => 'Administrasi Linux', 'penulis' => 'Dedi Pratama', 'stok' => 2],
-            ['kode_buku' => 'BK-004', 'judul' => 'Pemrograman Web Modern', 'penulis' => 'Lestari Putri', 'stok' => 4],
-            ['kode_buku' => 'BK-005', 'judul' => 'Basis Data Relasional', 'penulis' => 'Hendra Gunawan', 'stok' => 1],
+            ['kode_buku' => 'BK-001', 'judul' => 'Keamanan Sistem Komputer', 'penulis' => 'Andi Wijaya', 'sampul' => 'covers/bk-001.jpg', 'stok' => 3],
+            ['kode_buku' => 'BK-002', 'judul' => 'Jaringan Komputer Dasar', 'penulis' => 'Rina Kusuma', 'sampul' => 'covers/bk-002.jpg', 'stok' => 2],
+            ['kode_buku' => 'BK-003', 'judul' => 'Administrasi Linux', 'penulis' => 'Dedi Pratama', 'sampul' => 'covers/bk-003.jpg', 'stok' => 2],
+            ['kode_buku' => 'BK-004', 'judul' => 'Pemrograman Web Modern', 'penulis' => 'Lestari Putri', 'sampul' => 'covers/bk-004.jpg', 'stok' => 4],
+            ['kode_buku' => 'BK-005', 'judul' => 'Basis Data Relasional', 'penulis' => 'Hendra Gunawan', 'sampul' => 'covers/bk-005.jpg', 'stok' => 1],
         ];
 
         foreach ($buku as $data) {

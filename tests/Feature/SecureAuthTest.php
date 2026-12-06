@@ -49,25 +49,15 @@ class SecureAuthTest extends TestCase
         $this->assertTrue(Hash::check('Rahasia456!', $baru->password));
     }
 
-    public function test_hash_dua_akun_dengan_password_sama_tetap_berbeda(): void
+    public function test_hash_fadil_dan_siti_berbeda_meski_password_sama(): void
     {
         // Syarat 2: password identik tetap menghasilkan hash berbeda (salt unik).
-        foreach (['satu@perpus.test', 'dua@perpus.test'] as $email) {
-            $this->post('/secure/register', [
-                'nama' => 'Uji Salt',
-                'email' => $email,
-                'no_telepon' => '081234567890',
-                'password' => 'SamaSekali123!',
-                'password_confirmation' => 'SamaSekali123!',
-            ])->assertRedirect('/secure/login');
-        }
+        $fadil = Anggota::where('email', 'fadil@perpus.test')->firstOrFail();
+        $siti = Anggota::where('email', 'siti@perpus.test')->firstOrFail();
 
-        $satu = Anggota::where('email', 'satu@perpus.test')->firstOrFail();
-        $dua = Anggota::where('email', 'dua@perpus.test')->firstOrFail();
-
-        $this->assertTrue(Hash::check('SamaSekali123!', $satu->password));
-        $this->assertTrue(Hash::check('SamaSekali123!', $dua->password));
-        $this->assertNotSame($satu->password, $dua->password);
+        $this->assertTrue(Hash::check('fadil12345678', $fadil->password));
+        $this->assertTrue(Hash::check('fadil12345678', $siti->password));
+        $this->assertNotSame($fadil->password, $siti->password);
     }
 
     public function test_login_aman_berhasil_dan_logout_menghapus_sesi(): void

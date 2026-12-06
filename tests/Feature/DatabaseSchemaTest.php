@@ -30,7 +30,7 @@ class DatabaseSchemaTest extends TestCase
         $this->assertTrue(Anggota::where('email', 'admin@perpus.test')->firstOrFail()->isAdmin());
 
         $this->assertTrue(Hash::check('fadil12345678', $fadil->password));
-        $this->assertTrue(Hash::check('Rahasia123!', $siti->password));
+        $this->assertTrue(Hash::check('fadil12345678', $siti->password));
         $this->assertNotSame($fadil->password, $siti->password);
     }
 }

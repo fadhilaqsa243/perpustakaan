@@ -9,7 +9,7 @@ class Buku extends Model
 {
     protected $table = 'buku';
 
-    protected $fillable = ['kode_buku', 'judul', 'penulis', 'stok'];
+    protected $fillable = ['kode_buku', 'judul', 'penulis', 'sampul', 'stok'];
 
     public function peminjaman(): HasMany
     {

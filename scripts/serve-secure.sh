@@ -82,7 +82,7 @@ Verifikasi:
 Jika status /vuln/test BUKAN 404, route vulnerable masih aktif — periksa .env/config cache.
 
 Buka: ${BASE}/secure/login
-Akun uji: admin@perpus.test / Password123!
+Akun uji: admin@perpus.test / fadil12345678
 
 Tekan Ctrl+C untuk berhenti.
 EOF

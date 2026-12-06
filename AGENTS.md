@@ -75,9 +75,9 @@ Akun seeder fiktif — nilai **wajib persis**:
 
 | Email | Role | Password | Peran uji |
 | :--- | :--- | :--- | :--- |
-| `admin@perpus.test` | admin | `Password123!` | CRUD semua |
+| `admin@perpus.test` | admin | `fadil12345678` | CRUD semua |
 | `fadil@perpus.test` | anggota | `fadil12345678` | penyerang/IDOR |
-| `siti@perpus.test` | anggota | `Rahasia123!` | pemilik data target |
+| `siti@perpus.test` | anggota | `fadil12345678` | pemilik data target |
 
 Target uji tetap: SQLi di pencarian judul (`/buku`) & login; XSS di `peminjaman.catatan`; IDOR di `/peminjaman/{id}`; enkripsi di `anggota.no_telepon`.
 

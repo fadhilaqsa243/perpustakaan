@@ -1,17 +1,11 @@
 @extends('layouts.app', ['mode' => 'vuln'])
 
-@section('title', 'Dashboard — Mode Vulnerable')
+@section('title', 'Discover — BookBase')
 
 @section('content')
-    <div class="page-head">
-        <h1>Dashboard</h1>
-    </div>
+    @include('partials.discover')
+@endsection
 
-    <div class="card">
-        <p>Selamat datang, <strong>{{ session('vuln_user_name') }}</strong> ({{ session('vuln_user_role') }}).</p>
-        <div class="actions">
-            <a class="btn btn-plain" href="{{ route('vuln.buku.index') }}">Daftar Buku</a>
-            <a class="btn btn-plain" href="{{ route('vuln.peminjaman.index') }}">Peminjaman</a>
-        </div>
-    </div>
+@section('aside')
+    @include('partials.discover-aside')
 @endsection

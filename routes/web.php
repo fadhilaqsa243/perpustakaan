@@ -8,6 +8,7 @@ use App\Http\Controllers\Vuln\AnggotaController;
 use App\Http\Controllers\Vuln\AuthController;
 use App\Http\Controllers\Vuln\BukuController;
 use App\Http\Controllers\Vuln\PeminjamanController;
+use App\Models\Buku;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,7 +27,11 @@ Route::middleware('vuln.only')->prefix('vuln')->name('vuln.')->group(function ()
     Route::get('test', fn () => 'Vuln mode active')->name('test');
 
     Route::middleware('vuln.session')->group(function () {
-        Route::get('dashboard', fn () => view('vuln.dashboard'))->name('dashboard');
+        Route::get('dashboard', function () {
+            $buku = Buku::withCount('peminjaman')->orderBy('id')->get();
+
+            return view('vuln.dashboard', ['buku' => $buku, 'terpilih' => $buku->get(2), 'prefix' => 'vuln']);
+        })->name('dashboard');
         Route::get('profil', [AnggotaController::class, 'profil'])->name('profil');
         Route::patch('profil', [AnggotaController::class, 'updateProfil'])->name('profil.update');
         Route::get('anggota', [AnggotaController::class, 'index'])->name('anggota.index');
@@ -56,7 +61,11 @@ Route::middleware('secure.headers')->prefix('secure')->name('secure.')->group(fu
     Route::post('register', [SecureAuthController::class, 'register'])->name('register.store');
 
     Route::middleware('auth')->group(function () {
-        Route::get('dashboard', fn () => view('secure.dashboard'))->name('dashboard');
+        Route::get('dashboard', function () {
+            $buku = Buku::withCount('peminjaman')->orderBy('id')->get();
+
+            return view('secure.dashboard', ['buku' => $buku, 'terpilih' => $buku->get(2), 'prefix' => 'secure']);
+        })->name('dashboard');
         Route::get('profil', [SecureAnggotaController::class, 'profil'])->name('profil');
         Route::patch('profil', [SecureAnggotaController::class, 'updateProfil'])->name('profil.update');
         Route::get('anggota', [SecureAnggotaController::class, 'index'])->name('anggota.index');
